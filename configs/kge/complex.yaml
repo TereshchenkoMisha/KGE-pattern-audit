@@ -1,0 +1,15 @@
+# Fixed settings for ComplEx. Tuned values come from configs/tuning.yaml;
+# the selected configuration is written to configs/kge/complex_selected.yaml.
+# embedding_dim is per real/imaginary part.
+model: complex
+dataset_dir: data/FB15k-237
+loss: logistic
+
+# Defaults, overridden by tuning.
+embedding_dim: 100
+learning_rate: 0.001
+num_negatives: 10
+l2_reg: 0.01
+
+epochs: 100
+batch_size: 1024

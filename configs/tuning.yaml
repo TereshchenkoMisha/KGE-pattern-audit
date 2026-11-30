@@ -1,0 +1,32 @@
+# Shared hyperparameter tuning budget (issue 16). DRAFT: agree on the values as a
+# team and record them in protocol.md before running scripts/tune_kge.py.
+#
+# Every model gets the same budget: a grid of 2 x 2 x 2 x 2 = 16 combinations,
+# from which trials_per_model are drawn without replacement (sampling_seed),
+# each trained with tuning_seed for the epochs in its base config and scored by
+# global filtered validation MRR. Test data is never used for selection.
+trials_per_model: 8
+sampling_seed: 0
+tuning_seed: 0
+
+grids:
+  transe:
+    embedding_dim: [100, 200]
+    learning_rate: [0.001, 0.0005]
+    num_negatives: [1, 10]
+    margin: [1.0, 5.0]
+  distmult:
+    embedding_dim: [100, 200]
+    learning_rate: [0.001, 0.0005]
+    num_negatives: [10, 50]
+    l2_reg: [0.0, 0.01]
+  complex:
+    embedding_dim: [100, 200]
+    learning_rate: [0.001, 0.0005]
+    num_negatives: [10, 50]
+    l2_reg: [0.0, 0.01]
+  rotate:
+    embedding_dim: [100, 200]
+    learning_rate: [0.001, 0.0005]
+    num_negatives: [10, 50]
+    gamma: [6.0, 12.0]

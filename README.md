@@ -67,3 +67,40 @@ python scripts/compare_ridge.py --features data/FB15k-237/relation_features.csv 
 The script accepts the feature column names `one_to_n` or `tails_per_head` and MRR columns `filtered_mrr` or `mrr`, `validation_queries` or `n_queries`. It checks for unique relation IDs before the one-to-one join. Ridge eligibility requires at least 50 unique training triples and one or more validation queries. Outputs under `results/fb15k237_val_ridge/` include a snapshot of the feature table used, eligibility counts, exclusion reasons, the fold-to-relation mapping, per-relation true MRR and both predictions, and the paired MAEs.
 
 The midway report is in [reports/midway_check.md](reports/midway_check.md). After the check, the next stages are four KGE models with five seeds, the confirmatory FB15k-237 comparison, and descriptive WN18RR analysis.
+
+## Confirmatory KGE runs (TransE, DistMult, ComplEx, RotatE)
+
+All commands run from the repository root as modules (`python -m ...`), so `src` and `scripts` are importable. Model settings live in `configs/kge/<model>.yaml`; the shared tuning budget is in `configs/tuning.yaml`.
+
+Check the models, the filtered evaluator and seed aggregation:
+
+```bash
+python -m unittest tests.test_kge -v
+```
+
+1. Tune each model on filtered validation MRR (same budget for every model). This writes `results/tuning/<model>/trials.csv` and the selected configuration `configs/kge/<model>_selected.yaml`; an interrupted run resumes from the finished trials:
+
+   ```bash
+   python -m scripts.tune_kge --model transe
+   ```
+
+2. Train and evaluate the selected configuration for seeds 0-4. Training writes `checkpoints/<model>_seed<k>.pt` and `logs/<model>_seed<k>.log`; evaluation writes `results/kge/<model>/seed<k>_test_relation_mrr.csv` (`relation_id, mrr, n_queries`) and a JSON summary with global MRR and Hits@1/3/10:
+
+   ```bash
+   for seed in 0 1 2 3 4
+       python -m scripts.train_kge --config configs/kge/transe_selected.yaml --seed $seed
+       python -m scripts.evaluate_kge --model transe --seed $seed --split test
+   end
+   ```
+
+   (fish syntax; in bash use `for seed in 0 1 2 3 4; do ...; done`.)
+
+3. Combine the five seeds. `mrr` is the per-relation mean test MRR across seeds; `mrr_std`, `mrr_min` and `mrr_max` describe between-seed variation:
+
+   ```bash
+   python -m scripts.aggregate_seeds --split test
+   ```
+
+   The per-model table `results/kge/<model>/test_relation_mrr_mean.csv` is the `--mrr` input for `scripts/compare_ridge.py`.
+
+Filtering removes other true answers known from train+val for validation queries and from train+val+test for test queries; each triple gives one head and one tail query. The target score is taken from the same score matrix as the candidates, so the target never outranks itself through floating-point differences between separately computed scores (this happened with `scripts/evaluate_transe.py` on MPS).

@@ -1,0 +1,15 @@
+# Fixed settings for RotatE. Tuned values come from configs/tuning.yaml;
+# the selected configuration is written to configs/kge/rotate_selected.yaml.
+# embedding_dim is per real/imaginary part; score = gamma - distance.
+model: rotate
+dataset_dir: data/FB15k-237
+loss: logistic
+
+# Defaults, overridden by tuning.
+embedding_dim: 100
+learning_rate: 0.001
+num_negatives: 10
+gamma: 9.0
+
+epochs: 100
+batch_size: 1024
