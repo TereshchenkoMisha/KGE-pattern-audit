@@ -1,0 +1,103 @@
+"""Hyperparameter tuning on filtered validation MRR with the shared budget in configs/tuning.yaml.
+
+For each model: sample the configured number of grid points, train each with the
+tuning seed, score global filtered validation MRR, and write the best configuration to
+configs/kge/<model>_selected.yaml. Finished trials are kept in
+results/tuning/<model>/trials.csv, so an interrupted run resumes where it stopped.
+
+Usage (from the repository root):
+    python -m scripts.tune_kge --model transe
+"""
+
+import argparse
+import csv
+import itertools
+import json
+import random
+from pathlib import Path
+
+import yaml
+
+from scripts.evaluate_kge import evaluate_relations, summarize
+from scripts.train_kge import get_device, load_config, load_graph, train
+from src.models.kge import MODEL_NAMES
+
+
+def sample_trials(grid: dict, n_trials: int, sampling_seed: int) -> list[dict]:
+    names = sorted(grid)
+    combinations = [dict(zip(names, values)) for values in itertools.product(*(grid[n] for n in names))]
+    if n_trials > len(combinations):
+        raise ValueError(f"trials_per_model={n_trials} exceeds grid size {len(combinations)}")
+    return random.Random(sampling_seed).sample(combinations, n_trials)
+
+
+def read_finished(path: Path) -> dict[int, dict]:
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as file:
+        return {int(row["trial"]): row for row in csv.DictReader(file)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=MODEL_NAMES, required=True)
+    parser.add_argument("--tuning-config", type=Path, default=Path("configs/tuning.yaml"))
+    args = parser.parse_args()
+
+    tuning = load_config(args.tuning_config)
+    base_config = load_config(Path("configs/kge") / f"{args.model}.yaml")
+    trials = sample_trials(tuning["grids"][args.model], tuning["trials_per_model"], tuning["sampling_seed"])
+    seed = tuning["tuning_seed"]
+    device = get_device()
+
+    out_dir = Path("results") / "tuning" / args.model
+    out_dir.mkdir(parents=True, exist_ok=True)
+    trials_path = out_dir / "trials.csv"
+    finished = read_finished(trials_path)
+    fields = ["trial", "params", "val_mrr", "val_hits@10", "n_queries"]
+
+    splits, num_entities, _ = load_graph(base_config["dataset_dir"])
+
+    for index, params in enumerate(trials):
+        if index in finished:
+            if json.loads(finished[index]["params"]) != params:
+                raise ValueError(f"{trials_path} was made with a different budget; move it away first")
+            print(f"Trial {index} already done: {finished[index]['params']}")
+            continue
+
+        config = {**base_config, **params}
+        print(f"\n=== {args.model} trial {index + 1}/{len(trials)}: {params} ===")
+        model, _ = train(config, seed, device, log_path=out_dir / f"trial{index}.log")
+        _, all_ranks = evaluate_relations(model, splits, "val", num_entities)
+        summary = summarize(all_ranks)
+        print(f"Validation MRR: {summary['mrr']:.5f}")
+
+        write_header = not trials_path.exists()
+        with trials_path.open("a", encoding="utf-8", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=fields)
+            if write_header:
+                writer.writeheader()
+            writer.writerow({
+                "trial": index,
+                "params": json.dumps(params, sort_keys=True),
+                "val_mrr": f"{summary['mrr']:.8f}",
+                "val_hits@10": f"{summary['hits@10']:.8f}",
+                "n_queries": summary["n_queries"],
+            })
+
+    finished = read_finished(trials_path)
+    best = max(finished.values(), key=lambda row: float(row["val_mrr"]))
+    selected = {**base_config, **json.loads(best["params"])}
+
+    selected_path = Path("configs/kge") / f"{args.model}_selected.yaml"
+    header = (
+        f"# Selected by scripts/tune_kge.py: trial {best['trial']} of {len(finished)}, "
+        f"validation MRR {float(best['val_mrr']):.5f} (tuning seed {seed}).\n"
+    )
+    selected_path.write_text(header + yaml.safe_dump(selected, sort_keys=False), encoding="utf-8")
+    print(f"\nBest trial {best['trial']}: {best['params']} (val MRR {float(best['val_mrr']):.5f})")
+    print(f"Selected config written to: {selected_path}")
+
+
+if __name__ == "__main__":
+    main()
