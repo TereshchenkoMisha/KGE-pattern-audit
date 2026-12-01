@@ -25,5 +25,8 @@
     "margin": 5.0,
     "epochs": 100,
     "batch_size": 1024
-  }
+  },
+  "dataset": "FB15k-237",
+  "query_weighted_relation_mrr": 0.2821794774552917,
+  "weighted_mrr_abs_difference": 7.27898297192553e-11
 }

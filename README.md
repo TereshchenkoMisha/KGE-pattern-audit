@@ -70,7 +70,7 @@ The midway report is in [reports/midway_check.md](reports/midway_check.md). Afte
 
 ## Confirmatory KGE runs (TransE, DistMult, ComplEx, RotatE)
 
-All commands run from the repository root as modules (`python -m ...`), so `src` and `scripts` are importable. Model settings live in `configs/kge/<model>.yaml`; the shared tuning budget is in `configs/tuning.yaml`.
+All commands run from the repository root as modules (`python -m ...`), so `src` and `scripts` are importable. Model settings live in `configs/kge/<model>.yaml`; the shared tuning budget is in `configs/tuning.yaml`. The common pipeline accepts `FB15k-237` and `WN18RR`; WN18RR uses PyG's shared-ID split masks.
 
 Check the models, the filtered evaluator, seed aggregation and Ridge analysis from a clean checkout:
 
@@ -80,13 +80,14 @@ python -m scripts.compare_ridge --synthetic
 python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_features.csv --mrr relation_mrr_val.csv --output-dir results/ci_ridge
 ```
 
-1. Tune each model on filtered validation MRR (same budget for every model). This writes `results/tuning/<model>/trials.csv` and the selected configuration `configs/kge/<model>_selected.yaml`; an interrupted run resumes from the finished trials:
+1. Tune each model and dataset on filtered validation MRR (same budget for every model). FB15k-237 writes to `results/tuning/<model>/` and selects `configs/kge/<model>_selected.yaml`; WN18RR uses `results/tuning/WN18RR/<model>/` and `configs/kge/WN18RR/<model>_selected.yaml`. Interrupted runs resume from completed trials:
 
    ```bash
    python -m scripts.tune_kge --model transe
+   python -m scripts.tune_kge --model transe --dataset WN18RR
    ```
 
-2. Train and evaluate the selected configuration for seeds 0-4. Training writes `checkpoints/<model>_seed<k>.pt` and `logs/<model>_seed<k>.log`; evaluation writes `results/kge/<model>/seed<k>_test_relation_mrr.csv` (`relation_id, mrr, n_queries`) and a JSON summary with global MRR and Hits@1/3/10:
+2. Train and evaluate the selected configuration for seeds 0-4. Training records config, package versions, device and elapsed time, and writes per-relation validation MRR before test evaluation. FB15k-237 checkpoints and logs use the existing root paths; WN18RR uses dataset-specific subdirectories. Evaluation writes per-relation CSV rows with `dataset, model, seed, relation_id, mrr, n_queries` and a JSON summary with global MRR and Hits@1/3/10:
 
    ```bash
    for seed in 0 1 2 3 4; do
@@ -104,13 +105,16 @@ python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_f
    }
    ```
 
+   For WN18RR, replace the config with `configs/kge/WN18RR/transe_selected.yaml` and add `--dataset WN18RR` to evaluation.
+
 3. Combine the five seeds. `mrr` is the per-relation mean test MRR across seeds; `mrr_std`, `mrr_min` and `mrr_max` describe between-seed variation:
 
    ```bash
    python -m scripts.aggregate_seeds --split test
+   python -m scripts.aggregate_seeds --split test --dataset WN18RR
    ```
 
-The per-model table `results/kge/<model>/test_relation_mrr_mean.csv` is the `--mrr` input for `scripts/compare_ridge.py`. Before looking at test MRR, create and commit the relation fold assignment from training features:
+The per-model table `results/kge/<model>/test_relation_mrr_mean.csv` is the FB15k-237 `--mrr` input for `scripts/compare_ridge.py`; WN18RR tables are under `results/kge/WN18RR/<model>/`. The fold assignment is derived only from the training feature table and is saved with its SHA-256 sidecar:
 
    ```bash
    python -m scripts.freeze_folds --features results/fb15k237_val_ridge/relation_features.csv
@@ -125,5 +129,7 @@ python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_f
 ```
 
 The confirmatory point estimates are unweighted across eligible relations. Report query-count-weighted MAE and its paired relation-bootstrap interval as a sensitivity analysis; each relation remains the resampling unit, and query counts are used as weights within each resample. The prediction CSVs retain both absolute errors and their paired difference; `--ablations` also writes one out-of-fold row per relation and removed feature.
+
+The saved TransE and RotatE test outputs predate the final protocol/fold freeze. Treat these two sets of test results as late-frozen exploratory outcomes; the protocol does not retroactively label them confirmatory. Apply the frozen design prospectively to test outcomes that have not yet been produced or inspected.
 
 Filtering removes other true answers known from train+val for validation queries and from train+val+test for test queries; each triple gives one head and one tail query. The target score is taken from the same score matrix as the candidates, so the target never outranks itself through floating-point differences between separately computed scores (this happened with `scripts/evaluate_transe.py` on MPS).

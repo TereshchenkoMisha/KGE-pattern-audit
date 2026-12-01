@@ -1,6 +1,8 @@
-# Frozen design for the FB15k-237 confirmatory relation-level analysis.
-# This file and fold_assignment.csv must be committed before test MRR is inspected.
+# Frozen prospective design for pending FB15k-237 outcomes.
+# Existing TransE/RotatE test outputs predate this freeze; see protocol.md.
 dataset: FB15k-237
+freeze_status: late_for_existing_transe_rotate_test_outputs
+prospective_for: pending_distmult_complex_test_outputs
 feature_source: training_split_only
 features:
   - symmetry

@@ -24,5 +24,8 @@
     "gamma": 12.0,
     "epochs": 100,
     "batch_size": 1024
-  }
+  },
+  "dataset": "FB15k-237",
+  "query_weighted_relation_mrr": 0.29705732541874325,
+  "weighted_mrr_abs_difference": 1.797070270370682e-10
 }

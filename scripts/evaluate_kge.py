@@ -18,6 +18,7 @@ from pathlib import Path
 import torch
 
 from scripts.train_kge import get_device, load_graph, run_paths
+from src.dataset.loader import DATASET_NAMES, normalize_dataset_name
 from src.models.kge import MODEL_NAMES, build_model
 
 FILTER_SPLITS = {"val": ("train", "val"), "test": ("train", "val", "test")}
@@ -105,14 +106,27 @@ def summarize(all_ranks: list[int]) -> dict:
     }
 
 
-def write_relation_mrr(relation_rr: dict, path: Path) -> None:
+def relation_weighted_mrr(relation_rr: dict) -> float:
+    """Return the query-count-weighted mean of per-relation reciprocal ranks."""
+    total_queries = sum(len(values) for values in relation_rr.values())
+    if not total_queries:
+        raise ValueError("Cannot summarize an empty relation-MRR table")
+    return sum(sum(values) for values in relation_rr.values()) / total_queries
+
+
+def write_relation_mrr(
+    relation_rr: dict, path: Path, dataset: str, model: str, seed: int
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow(["relation_id", "mrr", "n_queries"])
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow(["dataset", "model", "seed", "relation_id", "mrr", "n_queries"])
         for relation_id in sorted(relation_rr):
             values = relation_rr[relation_id]
-            writer.writerow([relation_id, f"{sum(values) / len(values):.8f}", len(values)])
+            writer.writerow([
+                dataset, model, seed, relation_id,
+                f"{sum(values) / len(values):.8f}", len(values),
+            ])
 
 
 def load_checkpoint(path: Path, device: torch.device):
@@ -127,28 +141,42 @@ def load_checkpoint(path: Path, device: torch.device):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODEL_NAMES, required=True)
+    parser.add_argument("--dataset", choices=DATASET_NAMES, default="FB15k-237")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--split", choices=("val", "test"), required=True)
     args = parser.parse_args()
 
     device = get_device()
-    model, config = load_checkpoint(run_paths(args.model, args.seed)["checkpoint"], device)
-    splits, num_entities, _ = load_graph(config["dataset_dir"])
+    model, config = load_checkpoint(
+        run_paths(args.model, args.seed, args.dataset)["checkpoint"], device
+    )
+    dataset_name = normalize_dataset_name(config.get("dataset", args.dataset), config["dataset_dir"])
+    if dataset_name != args.dataset:
+        raise ValueError(f"Checkpoint is for {dataset_name}, not requested dataset {args.dataset}")
+    splits, num_entities, _ = load_graph(config["dataset_dir"], dataset_name)
 
     relation_rr, all_ranks = evaluate_relations(model, splits, args.split, num_entities)
+    global_summary = summarize(all_ranks)
+    weighted_relation_mrr = relation_weighted_mrr(relation_rr)
+    if abs(weighted_relation_mrr - global_summary["mrr"]) > 1e-12:
+        raise AssertionError("Query-count-weighted relation MRR must equal global MRR")
 
-    out_dir = Path("results") / "kge" / args.model
+    dataset_component = Path() if dataset_name == "FB15k-237" else Path(dataset_name)
+    out_dir = Path("results") / "kge" / dataset_component / args.model
     csv_path = out_dir / f"seed{args.seed}_{args.split}_relation_mrr.csv"
-    write_relation_mrr(relation_rr, csv_path)
+    write_relation_mrr(relation_rr, csv_path, dataset_name, args.model, args.seed)
 
     summary = {
+        "dataset": dataset_name,
         "model": args.model,
         "seed": args.seed,
         "split": args.split,
         "filter_splits": list(FILTER_SPLITS[args.split]),
         "n_triples": len(splits[args.split]),
         "n_relations": len(relation_rr),
-        **summarize(all_ranks),
+        **global_summary,
+        "query_weighted_relation_mrr": weighted_relation_mrr,
+        "weighted_mrr_abs_difference": abs(weighted_relation_mrr - global_summary["mrr"]),
         "config": config,
     }
     json_path = out_dir / f"seed{args.seed}_{args.split}_summary.json"

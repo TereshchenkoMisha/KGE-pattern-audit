@@ -1,4 +1,4 @@
-"""Hyperparameter tuning on filtered validation MRR with the shared budget in configs/tuning.yaml.
+"""Tune one KGE model on FB15k-237 or WN18RR with the shared budget.
 
 For each model: sample the configured number of grid points, train each with the
 tuning seed, score global filtered validation MRR, and write the best configuration to
@@ -6,7 +6,8 @@ configs/kge/<model>_selected.yaml. Finished trials are kept in
 results/tuning/<model>/trials.csv, so an interrupted run resumes where it stopped.
 
 Usage (from the repository root):
-    python -m scripts.tune_kge --model transe
+    python -m scripts.tune_kge --model transe --dataset FB15k-237
+    python -m scripts.tune_kge --model transe --dataset WN18RR
 """
 
 import argparse
@@ -20,6 +21,7 @@ import yaml
 
 from scripts.evaluate_kge import evaluate_relations, summarize
 from scripts.train_kge import get_device, load_config, load_graph, train
+from src.dataset.loader import DATASET_NAMES, normalize_dataset_name
 from src.models.kge import MODEL_NAMES
 
 
@@ -41,22 +43,27 @@ def read_finished(path: Path) -> dict[int, dict]:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODEL_NAMES, required=True)
+    parser.add_argument("--dataset", choices=DATASET_NAMES, default="FB15k-237")
     parser.add_argument("--tuning-config", type=Path, default=Path("configs/tuning.yaml"))
     args = parser.parse_args()
 
+    dataset_name = normalize_dataset_name(args.dataset)
     tuning = load_config(args.tuning_config)
     base_config = load_config(Path("configs/kge") / f"{args.model}.yaml")
+    base_config["dataset"] = dataset_name
+    base_config["dataset_dir"] = str(Path("data") / dataset_name)
     trials = sample_trials(tuning["grids"][args.model], tuning["trials_per_model"], tuning["sampling_seed"])
     seed = tuning["tuning_seed"]
     device = get_device()
 
-    out_dir = Path("results") / "tuning" / args.model
+    dataset_component = Path() if dataset_name == "FB15k-237" else Path(dataset_name)
+    out_dir = Path("results") / "tuning" / dataset_component / args.model
     out_dir.mkdir(parents=True, exist_ok=True)
     trials_path = out_dir / "trials.csv"
     finished = read_finished(trials_path)
     fields = ["trial", "params", "val_mrr", "val_hits@10", "n_queries"]
 
-    splits, num_entities, _ = load_graph(base_config["dataset_dir"])
+    splits, num_entities, _ = load_graph(base_config["dataset_dir"], dataset_name)
 
     for index, params in enumerate(trials):
         if index in finished:
@@ -89,13 +96,18 @@ def main():
     best = max(finished.values(), key=lambda row: float(row["val_mrr"]))
     selected = {**base_config, **json.loads(best["params"])}
 
-    selected_path = Path("configs/kge") / f"{args.model}_selected.yaml"
+    selected_dir = Path("configs/kge") / dataset_component
+    selected_path = selected_dir / f"{args.model}_selected.yaml"
+    selected_path.parent.mkdir(parents=True, exist_ok=True)
     header = (
         f"# Selected by scripts/tune_kge.py: trial {best['trial']} of {len(finished)}, "
-        f"validation MRR {float(best['val_mrr']):.5f} (tuning seed {seed}).\n"
+        f"validation MRR {float(best['val_mrr']):.5f} (dataset {dataset_name}, tuning seed {seed}).\n"
     )
     selected_path.write_text(header + yaml.safe_dump(selected, sort_keys=False), encoding="utf-8")
-    print(f"\nBest trial {best['trial']}: {best['params']} (val MRR {float(best['val_mrr']):.5f})")
+    print(
+        f"\nBest {dataset_name} trial {best['trial']}: {best['params']} "
+        f"(val MRR {float(best['val_mrr']):.5f})"
+    )
     print(f"Selected config written to: {selected_path}")
 
 

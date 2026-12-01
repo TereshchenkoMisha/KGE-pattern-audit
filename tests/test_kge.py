@@ -10,10 +10,18 @@ from pathlib import Path
 
 import pandas as pd
 import torch
+from torch_geometric.data import Data
 
 import scripts.aggregate_seeds as aggregate_seeds
-from scripts.evaluate_kge import FilteredEvaluator, evaluate_relations
+from scripts.evaluate_kge import (
+    FilteredEvaluator,
+    evaluate_relations,
+    relation_weighted_mrr,
+    summarize,
+    write_relation_mrr,
+)
 from scripts.train_kge import compute_loss, negative_sampling
+from src.dataset.loader import wordnet_graph_to_splits
 from src.models.kge import MODEL_NAMES, ComplEx, RotatE, build_model
 
 
@@ -74,6 +82,23 @@ class FilteredEvaluatorTest(unittest.TestCase):
         _, ranks = evaluate_relations(self.model, splits, "test", num_entities=5)
         # Test targets 3 and 4: the other test triple is filtered for both.
         self.assertEqual(ranks[0::2], [1, 1])
+
+    def test_relation_weighted_mrr_and_export_metadata(self):
+        splits = {
+            "train": torch.tensor([[0, 0, 0]]),
+            "val": torch.tensor([[0, 0, 2]]),
+            "test": torch.tensor([[0, 0, 3], [0, 0, 4]]),
+        }
+        relation_rr, ranks = evaluate_relations(self.model, splits, "test", num_entities=5)
+        self.assertAlmostEqual(relation_weighted_mrr(relation_rr), summarize(ranks)["mrr"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "relation_mrr.csv"
+            write_relation_mrr(relation_rr, path, "FB15k-237", "transe", 0)
+            row = pd.read_csv(path).iloc[0]
+            self.assertEqual(row["dataset"], "FB15k-237")
+            self.assertEqual(row["model"], "transe")
+            self.assertEqual(row["seed"], 0)
+            self.assertEqual(row["n_queries"], 4)
 
 
 class ModelTest(unittest.TestCase):
@@ -143,6 +168,20 @@ class AggregateSeedsTest(unittest.TestCase):
                     aggregate_seeds.aggregate_model("transe", [0, 1, 2], "test")
             finally:
                 aggregate_seeds.RESULTS_DIR = original
+
+    def test_wordnet_masks_preserve_shared_ids(self):
+        graph = Data(
+            edge_index=torch.tensor([[0, 1, 2], [1, 2, 0]]),
+            edge_type=torch.tensor([0, 1, 0]),
+            train_mask=torch.tensor([True, False, False]),
+            val_mask=torch.tensor([False, True, False]),
+            test_mask=torch.tensor([False, False, True]),
+        )
+        splits = wordnet_graph_to_splits(graph)
+        self.assertEqual(list(splits), ["train", "val", "test"])
+        self.assertEqual(splits["train"].tolist(), [[0, 0, 1]])
+        self.assertEqual(splits["val"].tolist(), [[1, 1, 2]])
+        self.assertEqual(splits["test"].tolist(), [[2, 0, 0]])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Train one KGE model (TransE, DistMult, ComplEx or RotatE) on FB15k-237 for one seed.
+"""Train one supported KGE model on the dataset named in its config for one seed.
 
 Usage (from the repository root):
     python -m scripts.train_kge --config configs/kge/transe.yaml --seed 0
@@ -6,14 +6,18 @@ Usage (from the repository root):
 
 import argparse
 import random
+import sys
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 import torch
 import torch.nn.functional as F
+import torch_geometric
 import yaml
 
-from src.dataset.loader_fb15k_237 import load_fb15k_237
+from src.dataset.loader import load_kg_dataset, normalize_dataset_name
 from src.models.kge import build_model
 
 
@@ -36,19 +40,27 @@ def load_config(path: Path) -> dict:
         return yaml.safe_load(file)
 
 
-def load_graph(dataset_dir: str | Path) -> tuple[dict[str, torch.Tensor], int, int]:
+def load_graph(
+    dataset_dir: str | Path, dataset_name: str | None = None
+) -> tuple[dict[str, torch.Tensor], int, int]:
     """Return the splits plus entity and relation counts taken over all splits."""
-    splits = {name: triples.long() for name, triples in load_fb15k_237(Path(dataset_dir)).items()}
+    dataset_name = normalize_dataset_name(dataset_name, dataset_dir)
+    splits = {
+        name: triples.long()
+        for name, triples in load_kg_dataset(dataset_name, Path(dataset_dir)).items()
+    }
     all_triples = torch.cat(list(splits.values()), dim=0)
     num_entities = int(torch.cat((all_triples[:, 0], all_triples[:, 2])).max()) + 1
     num_relations = int(all_triples[:, 1].max()) + 1
     return splits, num_entities, num_relations
 
 
-def run_paths(model_name: str, seed: int) -> dict[str, Path]:
+def run_paths(model_name: str, seed: int, dataset_name: str = "FB15k-237") -> dict[str, Path]:
+    dataset_name = normalize_dataset_name(dataset_name)
+    dataset_component = Path() if dataset_name == "FB15k-237" else Path(dataset_name)
     return {
-        "checkpoint": Path("checkpoints") / f"{model_name}_seed{seed}.pt",
-        "log": Path("logs") / f"{model_name}_seed{seed}.log",
+        "checkpoint": Path("checkpoints") / dataset_component / f"{model_name}_seed{seed}.pt",
+        "log": Path("logs") / dataset_component / f"{model_name}_seed{seed}.log",
     }
 
 
@@ -85,7 +97,8 @@ def compute_loss(model, config: dict, positive: torch.Tensor, negative: torch.Te
 def train(config: dict, seed: int, device: torch.device, log_path: Path | None = None):
     """Train a model from config with the given seed and return (model, graph info)."""
     set_seed(seed)
-    splits, num_entities, num_relations = load_graph(config["dataset_dir"])
+    dataset_name = normalize_dataset_name(config.get("dataset"), config["dataset_dir"])
+    splits, num_entities, num_relations = load_graph(config["dataset_dir"], dataset_name)
     train_triples = splits["train"].to(device)
 
     model = build_model(config, num_entities, num_relations).to(device)
@@ -95,9 +108,14 @@ def train(config: dict, seed: int, device: torch.device, log_path: Path | None =
     if log_path is not None:
         log_path.parent.mkdir(parents=True, exist_ok=True)
         log_file = log_path.open("w", encoding="utf-8")
-        log_file.write(f"config={config} seed={seed} device={device}\n")
+        log_file.write(
+            f"config={config} dataset={dataset_name} seed={seed} device={device} "
+            f"python={sys.version.split()[0]} torch={torch.__version__} "
+            f"torch_geometric={torch_geometric.__version__}\n"
+        )
 
     num_epochs = config["epochs"]
+    started = time.perf_counter()
     for epoch in range(1, num_epochs + 1):
         model.train()
         permutation = torch.randperm(train_triples.size(0), device=device)
@@ -125,11 +143,22 @@ def train(config: dict, seed: int, device: torch.device, log_path: Path | None =
             log_file.write(message + "\n")
             log_file.flush()
 
+    training_seconds = time.perf_counter() - started
     if log_file is not None:
+        log_file.write(f"training_seconds={training_seconds:.3f}\n")
         log_file.close()
 
     model.eval()
-    return model, {"num_entities": num_entities, "num_relations": num_relations}
+    return model, {
+        "num_entities": num_entities,
+        "num_relations": num_relations,
+        "dataset": dataset_name,
+        "training_seconds": training_seconds,
+        "python_version": sys.version.split()[0],
+        "torch_version": torch.__version__,
+        "torch_geometric_version": torch_geometric.__version__,
+        "device": str(device),
+    }
 
 
 def main():
@@ -139,11 +168,52 @@ def main():
     args = parser.parse_args()
 
     config = load_config(args.config)
+    dataset_name = normalize_dataset_name(config.get("dataset"), config["dataset_dir"])
+    config["dataset"] = dataset_name
     device = get_device()
-    paths = run_paths(config["model"], args.seed)
-    print(f"Model: {config['model']}, seed: {args.seed}, device: {device}")
+    paths = run_paths(config["model"], args.seed, dataset_name)
+    print(f"Dataset: {dataset_name}, model: {config['model']}, seed: {args.seed}, device: {device}")
 
     model, info = train(config, args.seed, device, log_path=paths["log"])
+
+    # Save the validation result with each trained seed before any test evaluation.
+    from scripts.evaluate_kge import (
+        evaluate_relations,
+        relation_weighted_mrr,
+        summarize,
+        write_relation_mrr,
+    )
+
+    splits, num_entities, _ = load_graph(config["dataset_dir"], dataset_name)
+    relation_rr, ranks = evaluate_relations(model, splits, "val", num_entities)
+    validation = summarize(ranks)
+    weighted_mrr = relation_weighted_mrr(relation_rr)
+    if abs(weighted_mrr - validation["mrr"]) > 1e-12:
+        raise AssertionError("Query-count-weighted validation relation MRR must equal global MRR")
+    dataset_component = Path() if dataset_name == "FB15k-237" else Path(dataset_name)
+    validation_dir = Path("results") / "kge" / dataset_component / config["model"]
+    validation_path = validation_dir / f"seed{args.seed}_val_relation_mrr.csv"
+    write_relation_mrr(relation_rr, validation_path, dataset_name, config["model"], args.seed)
+    validation_summary = {
+        "dataset": dataset_name,
+        "model": config["model"],
+        "seed": args.seed,
+        "split": "val",
+        "filter_splits": ["train", "val"],
+        "n_triples": len(splits["val"]),
+        "n_relations": len(relation_rr),
+        **validation,
+        "query_weighted_relation_mrr": weighted_mrr,
+        "weighted_mrr_abs_difference": abs(weighted_mrr - validation["mrr"]),
+        "config": config,
+        **info,
+    }
+    validation_dir.mkdir(parents=True, exist_ok=True)
+    (validation_dir / f"seed{args.seed}_val_summary.json").write_text(
+        json.dumps(validation_summary, indent=2) + "\n", encoding="utf-8"
+    )
+    info["validation_mrr"] = validation["mrr"]
+    info["validation_queries"] = validation["n_queries"]
 
     paths["checkpoint"].parent.mkdir(parents=True, exist_ok=True)
     torch.save(
@@ -151,6 +221,7 @@ def main():
             "model_state_dict": model.state_dict(),
             "config": config,
             "seed": args.seed,
+            "created_at_utc": datetime.now(timezone.utc).isoformat(),
             **info,
         },
         paths["checkpoint"],
