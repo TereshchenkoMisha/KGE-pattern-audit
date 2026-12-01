@@ -1,0 +1,9 @@
+trial,params,val_mrr,val_hits@10,n_queries
+0,"{""embedding_dim"": 200, ""gamma"": 12.0, ""learning_rate"": 0.001, ""num_negatives"": 10}",0.25775915,0.43903621,35070
+1,"{""embedding_dim"": 200, ""gamma"": 12.0, ""learning_rate"": 0.0005, ""num_negatives"": 50}",0.27158454,0.45882521,35070
+2,"{""embedding_dim"": 100, ""gamma"": 12.0, ""learning_rate"": 0.0005, ""num_negatives"": 10}",0.26655389,0.44904477,35070
+3,"{""embedding_dim"": 100, ""gamma"": 6.0, ""learning_rate"": 0.001, ""num_negatives"": 10}",0.22987758,0.39980040,35070
+4,"{""embedding_dim"": 100, ""gamma"": 12.0, ""learning_rate"": 0.001, ""num_negatives"": 10}",0.26432000,0.44485315,35070
+5,"{""embedding_dim"": 200, ""gamma"": 6.0, ""learning_rate"": 0.001, ""num_negatives"": 10}",0.21605939,0.37205589,35070
+6,"{""embedding_dim"": 100, ""gamma"": 12.0, ""learning_rate"": 0.0005, ""num_negatives"": 50}",0.26961447,0.45146849,35070
+7,"{""embedding_dim"": 200, ""gamma"": 12.0, ""learning_rate"": 0.001, ""num_negatives"": 50}",0.26349731,0.44873111,35070
