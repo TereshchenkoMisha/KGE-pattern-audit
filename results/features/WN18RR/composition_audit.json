@@ -1,0 +1,31 @@
+{
+  "dataset": "WN18RR",
+  "split_source": "PyG standard train/validation/test splits",
+  "feature_source": "train split only",
+  "raw_train_triples": 86835,
+  "unique_train_triples": 86835,
+  "duplicate_train_triples_removed": 0,
+  "relation_types": 11,
+  "relations_with_at_least_50_train_triples": 11,
+  "relations_below_50_train_triples": 0,
+  "minimum_composition_support_distinct_pairs": 10,
+  "candidate_bodies_before_distinct_support_check": 77,
+  "eligible_bodies_after_distinct_support_check": 77,
+  "relations_with_positive_best_composition": 11,
+  "composition_seconds": 2.232,
+  "manual_best_body_check": {
+    "relation_id": 0,
+    "body_p": 0,
+    "body_q": 0,
+    "distinct_pair_support": 1841,
+    "matched_target_pairs": 205,
+    "confidence": 0.11135252580119501,
+    "passed": true
+  },
+  "outputs": {
+    "features": "results\\features\\WN18RR\\relation_features.csv",
+    "support": "results\\features\\WN18RR\\relation_support.csv",
+    "relations_below_50": "results\\features\\WN18RR\\relations_below_50.csv",
+    "best_composition_bodies": "results\\features\\WN18RR\\best_composition_bodies.csv"
+  }
+}

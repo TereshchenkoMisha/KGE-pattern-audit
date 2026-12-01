@@ -18,19 +18,20 @@ python -m src.dataset.loader_fb15k_237
 
 ## Extract relation features
 
-Calculate train counts, symmetry, inversion, and mean tails per head:
+Calculate train-only counts and structural features on either benchmark:
 
 ```bash
-python -m src.features.relation_features
+python -m scripts.extract_features --dataset FB15k-237
+python -m scripts.extract_features --dataset WN18RR
 ```
 
-Then add composition and its availability flag:
-
-```bash
-python -m src.features.composition
-```
-
-The complete table is written to `data/FB15k-237/relation_features.csv`. It includes the best body's relation IDs, matched-pair count, distinct-pair support, and composition availability for audit.
+For each dataset, this writes `relation_features.csv`, `relation_support.csv`,
+`relations_below_50.csv`, `best_composition_bodies.csv`, and
+`composition_audit.json` under `results/features/<dataset>/`. The audit records
+the distinct-pair support check, composition runtime, and a manual verification
+of a saved best body. The full feature definitions are in `protocol.md`; a
+summary of the measured coverage and composition results is in
+`reports/feature_audit.md`.
 
 ## Train and evaluate TransE
 
@@ -80,7 +81,7 @@ python -m scripts.compare_ridge --synthetic
 python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_features.csv --mrr relation_mrr_val.csv --output-dir results/ci_ridge
 ```
 
-1. Tune each model and dataset on filtered validation MRR (same budget for every model). FB15k-237 writes to `results/tuning/<model>/` and selects `configs/kge/<model>_selected.yaml`; WN18RR uses `results/tuning/WN18RR/<model>/` and `configs/kge/WN18RR/<model>_selected.yaml`. Interrupted runs resume from completed trials:
+1. Tune each model and dataset on filtered validation MRR (same 8-trial budget for every model). FB15k-237 writes to `results/tuning/<model>/` and selects `configs/kge/<model>_selected.yaml`; WN18RR uses `results/tuning/WN18RR/<model>/` and `configs/kge/WN18RR/<model>_selected.yaml`. Interrupted runs resume from completed trials:
 
    ```bash
    python -m scripts.tune_kge --model transe

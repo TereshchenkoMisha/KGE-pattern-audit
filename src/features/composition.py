@@ -1,16 +1,21 @@
 """Measure relation composition confidence from training-only paths."""
 
+import argparse
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from src.dataset.loader_fb15k_237 import DATASET_DIR, load_fb15k_237
+from src.dataset.loader import DATASET_NAMES, load_kg_dataset, normalize_dataset_name
+from src.dataset.loader_fb15k_237 import DATA_DIR
 from src.features.relation_features import group_train_pairs
 import csv
 
 @dataclass
 class CompositionResult:
     scores: dict[int, float]
-    body_available: bool
+    any_eligible_body: bool
     best_bodies: dict[int, tuple[tuple[int, int] , int, int]]
+    candidate_body_count: int
+    eligible_body_count: int
 
 
 def build_adjacency(
@@ -83,14 +88,16 @@ def composition_scores(
 
     scores = {relation_id: 0.0 for relation_id in pairs_by_relation}
     best_bodies: dict[int, tuple[tuple[int, int], int, int]] = {}
-    body_available = False
+    any_eligible_body = False
+    eligible_body_count = 0
 
     for body, middle_nodes in sorted(candidates.items()):
         supported_pairs = collect_supported_pairs(body, middle_nodes, incoming, outgoing)
         support = len(supported_pairs)
 
         if support >= min_support:
-            body_available = True
+            any_eligible_body = True
+            eligible_body_count += 1
             matches_by_relation: dict[int, int] = {}
 
             # A pair can support multiple target relations, so count each match by relation.
@@ -108,8 +115,10 @@ def composition_scores(
 
     return CompositionResult(
         scores=scores,
-        body_available=body_available,
+        any_eligible_body=any_eligible_body,
         best_bodies=best_bodies,
+        candidate_body_count=len(candidates),
+        eligible_body_count=eligible_body_count,
     )
 
 
@@ -157,7 +166,9 @@ def write_feature_table(
             writer.writerow({
                 **row,
                 "composition": result.scores[relation_id],
-                "composition_body_available": int(result.body_available),
+                # Availability is target-relation specific: the best-body table
+                # contains only relations with at least one matched target pair.
+                "composition_body_available": int(relation_id in result.best_bodies),
                 "composition_body_p": body_p,
                 "composition_body_q": body_q,
                 "composition_matches": matches,
@@ -165,17 +176,35 @@ def write_feature_table(
             })
 
 def main() -> None:
-    splits = load_fb15k_237(DATASET_DIR)
-    pairs_by_relation = group_train_pairs(splits["train"])
-    result = composition_scores(pairs_by_relation)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", choices=DATASET_NAMES, default="FB15k-237")
+    parser.add_argument("--min-support", type=int, default=10)
+    parser.add_argument("--base", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    if args.min_support < 1:
+        parser.error("--min-support must be positive")
 
+    dataset_name = normalize_dataset_name(args.dataset)
+    dataset_dir = DATA_DIR / dataset_name
+    splits = load_kg_dataset(dataset_name, dataset_dir)
+    pairs_by_relation = group_train_pairs(splits["train"])
+    started = time.perf_counter()
+    result = composition_scores(pairs_by_relation, min_support=args.min_support)
+    elapsed = time.perf_counter() - started
+
+    base_path = args.base or dataset_dir / "relation_features_base.csv"
+    output_path = args.output or dataset_dir / "relation_features.csv"
     write_feature_table(
-        base_path=DATASET_DIR / "relation_features_base.csv",
-        output_path=DATASET_DIR / "relation_features.csv",
+        base_path=base_path,
+        output_path=output_path,
         result=result,
     )
 
-    print(f"Composition results saved to {DATASET_DIR / "relation_features.csv"}")
+    print(
+        f"Composition for {dataset_name}: {result.eligible_body_count} eligible bodies "
+        f"from {result.candidate_body_count} candidates in {elapsed:.3f}s; saved to {output_path}"
+    )
 
 
 if __name__ == "__main__":

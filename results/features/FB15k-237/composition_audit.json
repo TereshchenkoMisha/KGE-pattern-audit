@@ -1,0 +1,31 @@
+{
+  "dataset": "FB15k-237",
+  "split_source": "PyG standard train/validation/test splits",
+  "feature_source": "train split only",
+  "raw_train_triples": 272115,
+  "unique_train_triples": 272115,
+  "duplicate_train_triples_removed": 0,
+  "relation_types": 237,
+  "relations_with_at_least_50_train_triples": 236,
+  "relations_below_50_train_triples": 1,
+  "minimum_composition_support_distinct_pairs": 10,
+  "candidate_bodies_before_distinct_support_check": 4884,
+  "eligible_bodies_after_distinct_support_check": 4752,
+  "relations_with_positive_best_composition": 233,
+  "composition_seconds": 36.473,
+  "manual_best_body_check": {
+    "relation_id": 0,
+    "body_p": 228,
+    "body_q": 0,
+    "distinct_pair_support": 15,
+    "matched_target_pairs": 6,
+    "confidence": 0.4,
+    "passed": true
+  },
+  "outputs": {
+    "features": "results\\features\\FB15k-237\\relation_features.csv",
+    "support": "results\\features\\FB15k-237\\relation_support.csv",
+    "relations_below_50": "results\\features\\FB15k-237\\relations_below_50.csv",
+    "best_composition_bodies": "results\\features\\FB15k-237\\best_composition_bodies.csv"
+  }
+}
