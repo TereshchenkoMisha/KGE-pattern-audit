@@ -20,11 +20,21 @@ from src.dataset.loader import DATASET_NAMES, normalize_dataset_name
 from src.models.kge import MODEL_NAMES
 
 RESULTS_DIR = Path("results") / "kge"
+DEFAULT_SEEDS = {
+    "FB15k-237": [0, 1, 2, 3, 4],
+    "WN18RR": [0, 1, 2],
+}
 
 
 def _dataset_component(dataset: str) -> Path:
     dataset = normalize_dataset_name(dataset)
     return Path() if dataset == "FB15k-237" else Path(dataset)
+
+
+def default_seeds(dataset: str) -> list[int]:
+    """Return the predeclared aggregation seeds for the requested dataset."""
+    dataset = normalize_dataset_name(dataset)
+    return list(DEFAULT_SEEDS[dataset])
 
 
 def aggregate_model(
@@ -75,15 +85,16 @@ def aggregate_model(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--models", nargs="+", choices=MODEL_NAMES, default=list(MODEL_NAMES))
-    parser.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
+    parser.add_argument("--seeds", nargs="+", type=int)
     parser.add_argument("--split", choices=("val", "test"), default="test")
     parser.add_argument("--dataset", choices=DATASET_NAMES, default="FB15k-237")
     args = parser.parse_args()
+    seeds = args.seeds if args.seeds is not None else default_seeds(args.dataset)
 
     dataset_component = _dataset_component(args.dataset)
     tables = []
     for model in args.models:
-        table = aggregate_model(model, args.seeds, args.split, args.dataset)
+        table = aggregate_model(model, seeds, args.split, args.dataset)
         path = RESULTS_DIR / dataset_component / model / f"{args.split}_relation_mrr_mean.csv"
         path.parent.mkdir(parents=True, exist_ok=True)
         table.to_csv(path, index=False, float_format="%.8f")

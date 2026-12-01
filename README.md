@@ -67,7 +67,7 @@ python -m scripts.compare_ridge --features data/FB15k-237/relation_features.csv 
 
 The script accepts the feature column names `one_to_n` or `tails_per_head` and MRR columns `filtered_mrr` or `mrr`, `validation_queries` or `n_queries`. It checks for unique relation IDs before the one-to-one join. Ridge eligibility requires at least 50 unique training triples and one or more validation queries. Outputs under `results/fb15k237_val_ridge/` include a snapshot of the feature table used, eligibility counts, exclusion reasons, the fold-to-relation mapping, per-relation true MRR and both predictions, and unweighted and query-count-weighted MAE. The latter is a sensitivity analysis because relation MRR estimates have different query counts.
 
-The midway report is in [reports/midway_check.md](reports/midway_check.md). After the check, the next stages are four KGE models with five seeds, the confirmatory FB15k-237 comparison, and descriptive WN18RR analysis.
+The midway report is in [reports/midway_check.md](reports/midway_check.md). After the check, the next stages are four KGE models with five seeds on confirmatory FB15k-237 and three seeds on descriptive WN18RR, followed by the FB15k-237 comparison and WN18RR analysis.
 
 ## Confirmatory KGE runs (TransE, DistMult, ComplEx, RotatE)
 
@@ -88,7 +88,7 @@ python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_f
    python -m scripts.tune_kge --model transe --dataset WN18RR
    ```
 
-2. Train and evaluate the selected configuration for seeds 0-4. Training records config, package versions, device and elapsed time, and writes per-relation validation MRR before test evaluation. FB15k-237 checkpoints and logs use the existing root paths; WN18RR uses dataset-specific subdirectories. Evaluation writes per-relation CSV rows with `dataset, model, seed, relation_id, mrr, n_queries` and a JSON summary with global MRR and Hits@1/3/10:
+2. Train and evaluate the selected configuration on FB15k-237 for seeds 0-4 and on WN18RR for seeds 0-2. Training records config, package versions, device and elapsed time, and writes per-relation validation MRR before test evaluation. FB15k-237 checkpoints and logs use the existing root paths; WN18RR uses dataset-specific subdirectories. Evaluation writes per-relation CSV rows with `dataset, model, seed, relation_id, mrr, n_queries` and a JSON summary with global MRR and Hits@1/3/10:
 
    ```bash
    for seed in 0 1 2 3 4; do
@@ -106,9 +106,9 @@ python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_f
    }
    ```
 
-   For WN18RR, replace the config with `configs/kge/WN18RR/transe_selected.yaml` and add `--dataset WN18RR` to evaluation.
+   For WN18RR, use seeds `0, 1, 2`, replace the config with `configs/kge/WN18RR/transe_selected.yaml`, and add `--dataset WN18RR` to evaluation. For PowerShell, use `0..2` in the same loop.
 
-3. Combine the five seeds. `mrr` is the per-relation mean test MRR across seeds; `mrr_std`, `mrr_min` and `mrr_max` describe between-seed variation:
+3. Combine the configured seeds. The aggregator defaults to five seeds for FB15k-237 and three for WN18RR; pass `--seeds` only when intentionally overriding them. `mrr` is the per-relation mean test MRR across seeds; `mrr_std`, `mrr_min` and `mrr_max` describe between-seed variation:
 
    ```bash
    python -m scripts.aggregate_seeds --split test

@@ -2,10 +2,10 @@
 # smaller dataset override because it is descriptive, not confirmatory.
 # Record any approved deviation before accessing test MRR.
 #
-# Every model gets the same budget: a grid of 2 x 2 x 2 x 2 = 16 combinations,
-# from which trials_per_model are drawn without replacement (sampling_seed),
-# each trained with tuning_seed for the epochs in its base config and scored by
-# global filtered validation MRR. Test data is never used for selection.
+# Within each dataset, every model uses the same budget: a grid of 2 x 2 x 2 x 2
+# = 16 combinations, from which the dataset budget is drawn without replacement
+# (sampling_seed). Each trial uses tuning_seed and the epochs in its base config,
+# and is scored by global filtered validation MRR. Test data is never used.
 trials_per_model: 8
 sampling_seed: 0
 tuning_seed: 0

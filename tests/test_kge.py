@@ -140,6 +140,10 @@ class ModelTest(unittest.TestCase):
 
 
 class AggregateSeedsTest(unittest.TestCase):
+    def test_dataset_seed_defaults(self):
+        self.assertEqual(aggregate_seeds.default_seeds("FB15k-237"), [0, 1, 2, 3, 4])
+        self.assertEqual(aggregate_seeds.default_seeds("WN18RR"), [0, 1, 2])
+
     def test_mean_and_checks(self):
         with tempfile.TemporaryDirectory() as tmp:
             original = aggregate_seeds.RESULTS_DIR
