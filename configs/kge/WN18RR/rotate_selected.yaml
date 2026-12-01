@@ -1,0 +1,11 @@
+# Selected by scripts/tune_kge.py: trial 0 of 3, validation MRR 0.45504 (dataset WN18RR, tuning seed 0).
+model: rotate
+dataset_dir: data\WN18RR
+loss: logistic
+embedding_dim: 200
+learning_rate: 0.001
+num_negatives: 10
+gamma: 12.0
+epochs: 100
+batch_size: 1024
+dataset: WN18RR

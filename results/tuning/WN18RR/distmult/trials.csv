@@ -1,0 +1,4 @@
+trial,params,val_mrr,val_hits@10,n_queries
+0,"{""embedding_dim"": 200, ""l2_reg"": 0.01, ""learning_rate"": 0.001, ""num_negatives"": 10}",0.41456312,0.46901780,6068
+1,"{""embedding_dim"": 200, ""l2_reg"": 0.01, ""learning_rate"": 0.0005, ""num_negatives"": 50}",0.41157470,0.46226104,6068
+2,"{""embedding_dim"": 100, ""l2_reg"": 0.01, ""learning_rate"": 0.0005, ""num_negatives"": 10}",0.39734185,0.44380356,6068
