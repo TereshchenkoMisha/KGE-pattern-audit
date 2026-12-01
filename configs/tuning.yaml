@@ -1,5 +1,5 @@
-# Shared hyperparameter tuning budget (issue 16). DRAFT: agree on the values as a
-# team and record them in protocol.md before running scripts/tune_kge.py.
+# Frozen shared hyperparameter tuning budget for the FB15k-237 confirmatory runs.
+# Record any approved deviation before accessing test MRR.
 #
 # Every model gets the same budget: a grid of 2 x 2 x 2 x 2 = 16 combinations,
 # from which trials_per_model are drawn without replacement (sampling_seed),

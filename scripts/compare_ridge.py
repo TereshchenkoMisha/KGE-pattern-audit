@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import Ridge
-from sklearn.metrics import mean_absolute_error
+from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.model_selection import GridSearchCV, KFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -129,39 +129,105 @@ def _predict_nested(
     return predictions, alphas
 
 
-def compare(data: pd.DataFrame, seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+def _bootstrap_improvement(
+    y: np.ndarray,
+    baseline: np.ndarray,
+    pattern: np.ndarray,
+    query_counts: np.ndarray,
+    n_resamples: int = 10_000,
+    seed: int = 0,
+) -> dict[str, float]:
+    """Paired percentile intervals, resampling relation rows as the unit."""
+    rng = np.random.default_rng(seed)
+    sampled = rng.integers(0, len(y), size=(n_resamples, len(y)))
+    differences = np.abs(y - baseline)[sampled] - np.abs(y - pattern)[sampled]
+    weighted = differences * query_counts[sampled]
+    return {
+        "bootstrap_resamples": int(n_resamples),
+        "bootstrap_seed": int(seed),
+        "mae_improvement_ci95_low": float(np.quantile(differences.mean(axis=1), 0.025)),
+        "mae_improvement_ci95_high": float(np.quantile(differences.mean(axis=1), 0.975)),
+        "query_weighted_mae_improvement_ci95_low": float(
+            np.quantile(weighted.sum(axis=1) / query_counts[sampled].sum(axis=1), 0.025)
+        ),
+        "query_weighted_mae_improvement_ci95_high": float(
+            np.quantile(weighted.sum(axis=1) / query_counts[sampled].sum(axis=1), 0.975)
+        ),
+    }
+
+
+def compare(
+    data: pd.DataFrame,
+    seed: int = 0,
+    fold_map: pd.DataFrame | None = None,
+    run_ablations: bool = False,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict, pd.DataFrame, pd.DataFrame]:
     data = data.sort_values("relation_id", kind="stable").reset_index(drop=True)
     n = len(data)
     if n < 10:
         raise ValueError(f"Need at least 10 eligible relations for five-fold nested CV; got {n}")
+    if data["relation_id"].duplicated().any():
+        raise ValueError("Eligible input must contain one row per relation_id")
     y = data["filtered_mrr"].to_numpy(float)
+    query_counts = data["validation_queries"].to_numpy(float)
+    if not np.isfinite(query_counts).all() or (query_counts <= 0).any():
+        raise ValueError("Every evaluated relation must have a positive query count")
     frequency = np.log(data[["train_count"]].to_numpy(float))
     pattern = np.column_stack([frequency, data[FEATURES].to_numpy(float)])
-    shuffled = np.random.RandomState(seed).permutation(n)
-    # Assign each relation to exactly one of five shared outer folds.
-    fold_id = np.empty(n, dtype=int)
-    fold_id[shuffled] = np.arange(n) % 5
-    outer = [(np.flatnonzero(fold_id != f), np.flatnonzero(fold_id == f)) for f in range(5)]
+    if fold_map is None:
+        shuffled = np.random.RandomState(seed).permutation(n)
+        fold_id = np.empty(n, dtype=int)
+        fold_id[shuffled] = np.arange(n) % 5 + 1
+    else:
+        if not {"relation_id", "fold"}.issubset(fold_map.columns):
+            raise ValueError("Fold map must contain relation_id and fold columns")
+        if fold_map["relation_id"].duplicated().any():
+            raise ValueError("Fold map contains duplicate relation IDs")
+        mapping = fold_map.set_index("relation_id")["fold"]
+        fold_id = data["relation_id"].map(mapping).to_numpy()
+        if pd.isna(fold_id).any():
+            missing = data.loc[pd.isna(fold_id), "relation_id"].tolist()
+            raise ValueError(f"Fold map is missing eligible relation IDs: {missing[:10]}")
+        fold_id = fold_id.astype(int)
+        if not set(fold_id).issubset({1, 2, 3, 4, 5}):
+            raise ValueError("Fold values must be integers from 1 through 5")
+    outer = [(np.flatnonzero(fold_id != f), np.flatnonzero(fold_id == f)) for f in range(1, 6)]
     baseline_pred, baseline_alpha = _predict_nested(frequency, y, outer)
     pattern_pred, pattern_alpha = _predict_nested(pattern, y, outer)
 
-    predictions = data[["relation_id", "filtered_mrr"]].rename(columns={"filtered_mrr": "true_mrr"})
-    predictions.insert(1, "fold", fold_id + 1)
+    predictions = data[["relation_id", "filtered_mrr", "validation_queries"]].rename(
+        columns={"filtered_mrr": "true_mrr", "validation_queries": "n_queries"}
+    )
+    predictions.insert(1, "fold", fold_id)
     predictions["baseline_prediction"] = baseline_pred
     predictions["pattern_prediction"] = pattern_pred
+    predictions["baseline_abs_error"] = np.abs(y - baseline_pred)
+    predictions["pattern_abs_error"] = np.abs(y - pattern_pred)
+    predictions["paired_abs_error_improvement"] = (
+        predictions["baseline_abs_error"] - predictions["pattern_abs_error"]
+    )
     if predictions["relation_id"].duplicated().any():
         raise AssertionError("Each relation must occur once in the prediction table")
     if predictions[["true_mrr", "baseline_prediction", "pattern_prediction"]].isna().any().any():
         raise AssertionError("Both models must predict every row with a target")
 
-    # Both metrics use the same relation order and the paired held-out predictions.
     baseline_mae = float(mean_absolute_error(y, baseline_pred))
     pattern_mae = float(mean_absolute_error(y, pattern_pred))
+    weighted_baseline_mae = float(mean_absolute_error(y, baseline_pred, sample_weight=query_counts))
+    weighted_pattern_mae = float(mean_absolute_error(y, pattern_pred, sample_weight=query_counts))
     metrics = {
         "n_relations": n,
         "baseline_mae": baseline_mae,
         "pattern_mae": pattern_mae,
         "mae_improvement": baseline_mae - pattern_mae,
+        "baseline_r2": float(r2_score(y, baseline_pred)),
+        "pattern_r2": float(r2_score(y, pattern_pred)),
+        "query_weighted_baseline_mae": weighted_baseline_mae,
+        "query_weighted_pattern_mae": weighted_pattern_mae,
+        "query_weighted_mae_improvement": weighted_baseline_mae - weighted_pattern_mae,
+        "query_weighted_baseline_r2": float(r2_score(y, baseline_pred, sample_weight=query_counts)),
+        "query_weighted_pattern_r2": float(r2_score(y, pattern_pred, sample_weight=query_counts)),
+        **_bootstrap_improvement(y, baseline_pred, pattern_pred, query_counts),
     }
     folds = pd.DataFrame(
         {
@@ -174,10 +240,40 @@ def compare(data: pd.DataFrame, seed: int = 0) -> tuple[pd.DataFrame, pd.DataFra
             "pattern_alpha": pattern_alpha,
         }
     )
-    return predictions, folds, metrics
+    ablations = []
+    ablation_predictions = []
+    if run_ablations:
+        for removed_feature in FEATURES:
+            retained = [feature for feature in FEATURES if feature != removed_feature]
+            x_ablation = np.column_stack([frequency, data[retained].to_numpy(float)])
+            ablation_pred, alphas = _predict_nested(x_ablation, y, outer)
+            ablation_mae = float(mean_absolute_error(y, ablation_pred))
+            ablation_predictions.append(pd.DataFrame({
+                "relation_id": data["relation_id"],
+                "fold": fold_id,
+                "removed_feature": removed_feature,
+                "true_mrr": y,
+                "n_queries": query_counts,
+                "baseline_prediction": baseline_pred,
+                "ablation_prediction": ablation_pred,
+                "baseline_abs_error": np.abs(y - baseline_pred),
+                "ablation_abs_error": np.abs(y - ablation_pred),
+                "paired_abs_error_improvement": np.abs(y - baseline_pred) - np.abs(y - ablation_pred),
+            }))
+            ablations.append({
+                "removed_feature": removed_feature,
+                "n_relations": n,
+                "mae": ablation_mae,
+                "mae_improvement_vs_baseline": baseline_mae - ablation_mae,
+                "query_weighted_mae": float(mean_absolute_error(y, ablation_pred, sample_weight=query_counts)),
+                "alpha_by_fold": ";".join(map(str, alphas)),
+                **_bootstrap_improvement(y, baseline_pred, ablation_pred, query_counts),
+            })
+    ablation_rows = pd.concat(ablation_predictions, ignore_index=True) if ablation_predictions else pd.DataFrame()
+    return predictions, folds, metrics, pd.DataFrame(ablations), ablation_rows
 
 
-def run_synthetic(output_dir: Path) -> dict:
+def run_synthetic(output_dir: Path, run_ablations: bool = False) -> dict:
     started = time.perf_counter()
     source = synthetic_input()
     with tempfile.TemporaryDirectory() as temp:
@@ -189,13 +285,18 @@ def run_synthetic(output_dir: Path) -> dict:
         joined, eligible = load_inputs(tmp / "relation_features.csv", tmp / "relation_mrr_val.csv")
     if len(joined) != len(source) or len(eligible) != len(source):
         raise AssertionError("Synthetic one-to-one join changed the row count")
-    predictions, folds, metrics = compare(eligible)
+    predictions, folds, metrics, ablations, ablation_rows = compare(
+        eligible, run_ablations=run_ablations
+    )
     common = predictions.dropna(subset=["true_mrr", "baseline_prediction", "pattern_prediction"])
     if len(common) != metrics["n_relations"]:
         raise AssertionError("Both MAEs must be calculated on the same relation rows")
     output_dir.mkdir(parents=True, exist_ok=True)
     predictions.to_csv(output_dir / "predictions.csv", index=False)
     folds.to_csv(output_dir / "folds.csv", index=False)
+    if run_ablations:
+        ablations.to_csv(output_dir / "ablations.csv", index=False)
+        ablation_rows.to_csv(output_dir / "ablation_predictions.csv", index=False)
     metrics.update(
         {
             "runtime_seconds": round(time.perf_counter() - started, 3),
@@ -207,7 +308,14 @@ def run_synthetic(output_dir: Path) -> dict:
     return metrics
 
 
-def run_real(features: Path, mrr: Path, output_dir: Path, seed: int) -> dict:
+def run_real(
+    features: Path,
+    mrr: Path,
+    output_dir: Path,
+    seed: int,
+    fold_map_path: Path | None = None,
+    run_ablations: bool = False,
+) -> dict:
     started = time.perf_counter()
     joined, eligible = load_inputs(features, mrr)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -220,9 +328,15 @@ def run_real(features: Path, mrr: Path, output_dir: Path, seed: int) -> dict:
         "n_excluded": int(len(joined) - len(eligible)),
     }
     (output_dir / "eligibility.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
-    predictions, folds, metrics = compare(eligible, seed)
+    fold_map = pd.read_csv(fold_map_path) if fold_map_path else None
+    predictions, folds, metrics, ablations, ablation_rows = compare(
+        eligible, seed, fold_map=fold_map, run_ablations=run_ablations
+    )
     predictions.to_csv(output_dir / "predictions.csv", index=False)
     folds.to_csv(output_dir / "folds.csv", index=False)
+    if run_ablations:
+        ablations.to_csv(output_dir / "ablations.csv", index=False)
+        ablation_rows.to_csv(output_dir / "ablation_predictions.csv", index=False)
     metrics.update({**counts, "runtime_seconds": round(time.perf_counter() - started, 3), "fold_seed": seed})
     (output_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     return metrics
@@ -232,16 +346,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--features", type=Path)
     parser.add_argument("--mrr", type=Path)
-    parser.add_argument("--output-dir", type=Path, default=Path("results/fb15k237_val_ridge"))
+    parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--fold-map", type=Path)
+    parser.add_argument("--ablations", action="store_true")
     parser.add_argument("--synthetic", action="store_true")
     args = parser.parse_args()
     if args.synthetic:
-        result = run_synthetic(Path("results/synthetic_ridge"))
+        output_dir = args.output_dir or Path("results/synthetic_ridge")
+        result = run_synthetic(output_dir, args.ablations)
     else:
         if args.features is None or args.mrr is None:
             parser.error("--features and --mrr are required unless --synthetic is set")
-        result = run_real(args.features, args.mrr, args.output_dir, args.seed)
+        result = run_real(
+            args.features,
+            args.mrr,
+            args.output_dir or Path("results/fb15k237_val_ridge"),
+            args.seed,
+            fold_map_path=args.fold_map,
+            run_ablations=args.ablations,
+        )
     print(json.dumps(result, indent=2))
 
 

@@ -1,0 +1,29 @@
+name: clean-checkout
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install project dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Check synthetic Ridge pipeline
+        run: python -m scripts.compare_ridge --synthetic --output-dir results/ci_synthetic
+      - name: Reproduce validation pilot from committed inputs
+        run: >-
+          python -m scripts.compare_ridge
+          --features results/fb15k237_val_ridge/relation_features.csv
+          --mrr relation_mrr_val.csv
+          --output-dir results/ci_pilot
+      - name: Check frozen confirmatory folds
+        run: python -m scripts.freeze_folds --features results/fb15k237_val_ridge/relation_features.csv --output results/ci_folds/fold_assignment.csv

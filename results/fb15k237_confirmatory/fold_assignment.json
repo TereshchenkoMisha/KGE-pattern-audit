@@ -1,0 +1,11 @@
+{
+  "feature_table": "results\\fb15k237_val_ridge\\relation_features.csv",
+  "feature_table_sha256": "dd70057266b52be67bee96bc1b35c2184a77ba80924fc14a208148d7864d8a2c",
+  "n_feature_relations": 237,
+  "n_fold_relations": 236,
+  "minimum_unique_train_triples": 50,
+  "folds": 5,
+  "seed": 0,
+  "assignment": "sort relation_id, shuffle with NumPy RandomState(seed), assign round-robin",
+  "fold_assignment": "results\\fb15k237_confirmatory\\fold_assignment.csv"
+}

@@ -1,0 +1,49 @@
+# Frozen design for the FB15k-237 confirmatory relation-level analysis.
+# This file and fold_assignment.csv must be committed before test MRR is inspected.
+dataset: FB15k-237
+feature_source: training_split_only
+features:
+  - symmetry
+  - inversion
+  - composition
+  - one_to_n
+minimum_unique_train_triples: 50
+
+outer_cv:
+  folds: 5
+  assignment_seed: 0
+  assignment: sort_relation_id_then_shuffle_and_round_robin
+
+inner_cv:
+  folds: 5
+  shuffle: true
+  seed: 0
+  alpha_grid:
+    min: 0.0001
+    max: 10000
+    count: 33
+  selection_metric: mean_absolute_error
+  scaling: StandardScaler_inside_pipeline
+
+tuning_budget:
+  config: configs/tuning.yaml
+  combinations_per_model: 8
+  candidate_grid_size_per_model: 16
+  sampling_seed: 0
+  tuning_seed: 0
+  epochs_per_trial: 100
+  selection_metric: global_filtered_validation_mrr
+  early_stopping: false
+
+bootstrap:
+  resamples: 10000
+  seed: 0
+  unit: relation
+  interval: paired_percentile_95
+  quantiles: [2.5, 97.5]
+  primary: unweighted_mae_improvement
+
+sensitivity:
+  weighted_metric: query_count_weighted_mae
+  weight_column: n_queries
+  weighted_bootstrap: true
