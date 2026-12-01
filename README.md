@@ -81,7 +81,7 @@ python -m scripts.compare_ridge --synthetic
 python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_features.csv --mrr relation_mrr_val.csv --output-dir results/ci_ridge
 ```
 
-1. Tune each model and dataset on filtered validation MRR (same 8-trial budget for every model). FB15k-237 writes to `results/tuning/<model>/` and selects `configs/kge/<model>_selected.yaml`; WN18RR uses `results/tuning/WN18RR/<model>/` and `configs/kge/WN18RR/<model>_selected.yaml`. Interrupted runs resume from completed trials:
+1. Tune each model on filtered validation MRR. FB15k-237 uses 8 trials per model; WN18RR uses 3 descriptive trials per model, as recorded in `configs/tuning.yaml`. FB15k-237 writes to `results/tuning/<model>/` and selects `configs/kge/<model>_selected.yaml`; WN18RR uses `results/tuning/WN18RR/<model>/` and `configs/kge/WN18RR/<model>_selected.yaml`. Interrupted runs resume from completed trials:
 
    ```bash
    python -m scripts.tune_kge --model transe

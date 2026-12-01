@@ -52,7 +52,9 @@ def main():
     base_config = load_config(Path("configs/kge") / f"{args.model}.yaml")
     base_config["dataset"] = dataset_name
     base_config["dataset_dir"] = str(Path("data") / dataset_name)
-    trials = sample_trials(tuning["grids"][args.model], tuning["trials_per_model"], tuning["sampling_seed"])
+    dataset_tuning = tuning.get("dataset_overrides", {}).get(dataset_name, {})
+    trials_per_model = dataset_tuning.get("trials_per_model", tuning["trials_per_model"])
+    trials = sample_trials(tuning["grids"][args.model], trials_per_model, tuning["sampling_seed"])
     seed = tuning["tuning_seed"]
     device = get_device()
 
@@ -100,7 +102,7 @@ def main():
     selected_path = selected_dir / f"{args.model}_selected.yaml"
     selected_path.parent.mkdir(parents=True, exist_ok=True)
     header = (
-        f"# Selected by scripts/tune_kge.py: trial {best['trial']} of {len(finished)}, "
+        f"# Selected by scripts/tune_kge.py: trial {best['trial']} of {len(trials)}, "
         f"validation MRR {float(best['val_mrr']):.5f} (dataset {dataset_name}, tuning seed {seed}).\n"
     )
     selected_path.write_text(header + yaml.safe_dump(selected, sort_keys=False), encoding="utf-8")

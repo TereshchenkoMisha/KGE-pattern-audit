@@ -1,4 +1,5 @@
-# Frozen shared hyperparameter tuning budget for the FB15k-237 confirmatory runs.
+# Frozen tuning budget for the FB15k-237 confirmatory runs. WN18RR uses a
+# smaller dataset override because it is descriptive, not confirmatory.
 # Record any approved deviation before accessing test MRR.
 #
 # Every model gets the same budget: a grid of 2 x 2 x 2 x 2 = 16 combinations,
@@ -8,6 +9,11 @@
 trials_per_model: 8
 sampling_seed: 0
 tuning_seed: 0
+
+dataset_overrides:
+  WN18RR:
+    # Approved reduction for descriptive analysis; FB15k-237 remains at 8.
+    trials_per_model: 3
 
 grids:
   transe:
