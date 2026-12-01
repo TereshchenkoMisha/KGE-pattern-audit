@@ -1,0 +1,10 @@
+# Selected by scripts/tune_kge.py: trial 1 of 8, validation MRR 0.27158 (tuning seed 0).
+model: rotate
+dataset_dir: data/FB15k-237
+loss: logistic
+embedding_dim: 200
+learning_rate: 0.0005
+num_negatives: 50
+gamma: 12.0
+epochs: 100
+batch_size: 1024

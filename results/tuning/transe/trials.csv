@@ -1,0 +1,9 @@
+trial,params,val_mrr,val_hits@10,n_queries
+0,"{""embedding_dim"": 200, ""learning_rate"": 0.0005, ""margin"": 1.0, ""num_negatives"": 1}",0.17117535,0.31092102,35070
+1,"{""embedding_dim"": 200, ""learning_rate"": 0.0005, ""margin"": 5.0, ""num_negatives"": 10}",0.25976387,0.43635586,35070
+2,"{""embedding_dim"": 100, ""learning_rate"": 0.0005, ""margin"": 5.0, ""num_negatives"": 1}",0.21404209,0.36951811,35070
+3,"{""embedding_dim"": 100, ""learning_rate"": 0.001, ""margin"": 1.0, ""num_negatives"": 1}",0.17306385,0.31266039,35070
+4,"{""embedding_dim"": 100, ""learning_rate"": 0.0005, ""margin"": 1.0, ""num_negatives"": 1}",0.18248473,0.31984602,35070
+5,"{""embedding_dim"": 200, ""learning_rate"": 0.001, ""margin"": 1.0, ""num_negatives"": 1}",0.14931620,0.28728258,35070
+6,"{""embedding_dim"": 100, ""learning_rate"": 0.0005, ""margin"": 5.0, ""num_negatives"": 10}",0.23909455,0.40307956,35070
+7,"{""embedding_dim"": 200, ""learning_rate"": 0.0005, ""margin"": 1.0, ""num_negatives"": 10}",0.18971948,0.36244654,35070
