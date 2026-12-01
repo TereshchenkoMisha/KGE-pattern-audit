@@ -24,6 +24,10 @@ DEFAULT_SEEDS = {
     "FB15k-237": [0, 1, 2, 3, 4],
     "WN18RR": [0, 1, 2],
 }
+DEFAULT_MODELS = {
+    "FB15k-237": list(MODEL_NAMES),
+    "WN18RR": list(MODEL_NAMES),
+}
 
 
 def _dataset_component(dataset: str) -> Path:
@@ -35,6 +39,12 @@ def default_seeds(dataset: str) -> list[int]:
     """Return the predeclared aggregation seeds for the requested dataset."""
     dataset = normalize_dataset_name(dataset)
     return list(DEFAULT_SEEDS[dataset])
+
+
+def default_models(dataset: str) -> list[str]:
+    """Return the models included in the default analysis for a dataset."""
+    dataset = normalize_dataset_name(dataset)
+    return list(DEFAULT_MODELS[dataset])
 
 
 def aggregate_model(
@@ -84,16 +94,17 @@ def aggregate_model(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--models", nargs="+", choices=MODEL_NAMES, default=list(MODEL_NAMES))
+    parser.add_argument("--models", nargs="+", choices=MODEL_NAMES)
     parser.add_argument("--seeds", nargs="+", type=int)
     parser.add_argument("--split", choices=("val", "test"), default="test")
     parser.add_argument("--dataset", choices=DATASET_NAMES, default="FB15k-237")
     args = parser.parse_args()
+    models = args.models if args.models is not None else default_models(args.dataset)
     seeds = args.seeds if args.seeds is not None else default_seeds(args.dataset)
 
     dataset_component = _dataset_component(args.dataset)
     tables = []
-    for model in args.models:
+    for model in models:
         table = aggregate_model(model, seeds, args.split, args.dataset)
         path = RESULTS_DIR / dataset_component / model / f"{args.split}_relation_mrr_mean.csv"
         path.parent.mkdir(parents=True, exist_ok=True)
