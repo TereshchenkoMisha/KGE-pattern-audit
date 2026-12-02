@@ -1,0 +1,35 @@
+{
+  "dataset": "WN18RR",
+  "model": "transe",
+  "seed": 2,
+  "split": "test",
+  "filter_splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "n_triples": 3134,
+  "n_relations": 11,
+  "mrr": 0.1996964171467644,
+  "hits@1": 0.014837268666241226,
+  "hits@3": 0.37555839183152523,
+  "hits@10": 0.4320357370772176,
+  "n_queries": 6268,
+  "query_weighted_relation_mrr": 0.1996964171467644,
+  "weighted_mrr_abs_difference": 0.0,
+  "config": {
+    "model": "transe",
+    "dataset_dir": "data/WN18RR",
+    "loss": "margin",
+    "p_norm": 1,
+    "embedding_dim": 200,
+    "learning_rate": 0.0005,
+    "num_negatives": 10,
+    "margin": 5.0,
+    "epochs": 100,
+    "batch_size": 1024,
+    "dataset": "WN18RR"
+  },
+  "checkpoint": "checkpoints/final/WN18RR/transe_seed2.pt",
+  "checkpoint_sha256": "20ba5d4a17e4810f165155d3e880c6f67a2ef59173c0adf157d6279b2f3df970"
+}

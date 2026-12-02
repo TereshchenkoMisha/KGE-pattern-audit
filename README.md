@@ -164,7 +164,7 @@ python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_f
 
 The confirmatory point estimates are unweighted across eligible relations. Report query-count-weighted MAE and its paired relation-bootstrap interval as a sensitivity analysis; each relation remains the resampling unit, and query counts are used as weights within each resample. The prediction CSVs retain both absolute errors and their paired difference; `--ablations` also writes one out-of-fold row per relation and removed feature.
 
-The saved TransE and RotatE test outputs predate the final protocol/fold freeze. Treat these two sets of test results as late-frozen exploratory outcomes; the protocol does not retroactively label them confirmatory. Apply the frozen design prospectively to test outcomes that have not yet been produced or inspected.
+The original FB15k-237 TransE/RotatE test outputs predate the final protocol/fold freeze and are preserved under `results/archive/issue17_original_fb15k237/`. Canonical TransE/RotatE outputs now come from explicit reruns with matching final weights. These outcomes remain exploratory because the original test outcomes had already been inspected; the protocol does not retroactively label them confirmatory. The full local inventory now passes 32/32; collaborators also need access to the matching `.pt` files.
 
 Filtering removes other true answers known from train+val for validation queries and from train+val+test for test queries; each triple gives one head and one tail query. The target score comes from the same score matrix as the candidates and is restored after masking. Ties use the optimistic rank, `1 + count(score > target_score)`.
 
@@ -173,31 +173,19 @@ normalization. Windows line endings therefore do not invalidate the freeze.
 Ridge checks both hashes before using a supplied map. The original CRLF hash is
 retained as provenance; no relation assignment or predictor value was changed.
 
-## Overnight queue for issues 18 and 19 (macOS)
+## Background runs (macOS)
 
-From the activated Python 3.12 environment and repository root:
+From the activated Python 3.12 environment and repository root, an individual
+run group can continue in the background using the versioned Python interface:
 
 ```bash
 mkdir -p logs
-nohup caffeinate -i bash scripts/run_issues_18_19.sh >> logs/nightly_18_19.log 2>&1 < /dev/null &
+nohup caffeinate -i python -u -m scripts.run_final_kge --model distmult --dataset WN18RR --execute >> logs/distmult_WN18RR.log 2>&1 < /dev/null &
 ```
 
-This sequentially runs DistMult and ComplEx on both datasets. It skips complete
-runs, uses the selected configurations and protocol seed counts, stops on the
-first error, and finishes with a 16-run artifact audit in
-`results/issues_18_19_audit.json`. `nohup` lets the queue survive closing Terminal;
-`caffeinate -i` prevents idle sleep while it runs. Leave the Mac connected to power
-with the lid open. A switched-off display does not require stopping the queue.
-
-Follow the combined output from another terminal:
-
-```bash
-tail -f logs/nightly_18_19.log
-```
-
-Ctrl+C stops `tail`, leaving the queue running. A lock directory at
-`logs/issues_18_19.lock` prevents starting this queue twice and is removed on normal
-exit or an ordinary error. After a reboot/forced termination, confirm the queue is
-no longer running before removing a leftover lock with
-`rmdir logs/issues_18_19.lock`. An interrupted training run may require the existing
-`--restart-training` recovery option; completed seeds do not need retraining.
+Substitute the desired model and dataset. Completed runs are skipped. `nohup`
+allows the process to survive closing Terminal, and `caffeinate -i` prevents
+idle sleep. Leave the Mac connected to power with the lid open. Follow output
+using `tail -f logs/distmult_WN18RR.log`; Ctrl+C stops only that log viewer.
+Local convenience shell scripts are optional and are not required to reproduce
+the documented Python commands.

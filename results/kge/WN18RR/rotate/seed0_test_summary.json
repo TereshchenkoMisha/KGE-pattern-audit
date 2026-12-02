@@ -1,0 +1,34 @@
+{
+  "dataset": "WN18RR",
+  "model": "rotate",
+  "seed": 0,
+  "split": "test",
+  "filter_splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "n_triples": 3134,
+  "n_relations": 11,
+  "mrr": 0.45820912122934754,
+  "hits@1": 0.4200701978302489,
+  "hits@3": 0.4725590299936184,
+  "hits@10": 0.532546266751755,
+  "n_queries": 6268,
+  "query_weighted_relation_mrr": 0.45820912122934754,
+  "weighted_mrr_abs_difference": 0.0,
+  "config": {
+    "model": "rotate",
+    "dataset_dir": "data/WN18RR",
+    "loss": "logistic",
+    "embedding_dim": 200,
+    "learning_rate": 0.001,
+    "num_negatives": 10,
+    "gamma": 12.0,
+    "epochs": 100,
+    "batch_size": 1024,
+    "dataset": "WN18RR"
+  },
+  "checkpoint": "checkpoints/final/WN18RR/rotate_seed0.pt",
+  "checkpoint_sha256": "b128ab309d01152f7163696fef96e5eca4052a7bf985150945cf6cdb089a35d1"
+}

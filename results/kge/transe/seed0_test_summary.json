@@ -1,4 +1,5 @@
 {
+  "dataset": "FB15k-237",
   "model": "transe",
   "seed": 0,
   "split": "test",
@@ -9,11 +10,13 @@
   ],
   "n_triples": 20466,
   "n_relations": 224,
-  "mrr": 0.2821794773825019,
-  "hits@1": 0.19439558291801035,
-  "hits@3": 0.31158995407016515,
-  "hits@10": 0.45504739568064106,
+  "mrr": 0.28082096692705766,
+  "hits@1": 0.19244112186064694,
+  "hits@3": 0.30983093911853804,
+  "hits@10": 0.45543828789211377,
   "n_queries": 40932,
+  "query_weighted_relation_mrr": 0.28082096692705766,
+  "weighted_mrr_abs_difference": 0.0,
   "config": {
     "model": "transe",
     "dataset_dir": "data/FB15k-237",
@@ -24,9 +27,9 @@
     "num_negatives": 10,
     "margin": 5.0,
     "epochs": 100,
-    "batch_size": 1024
+    "batch_size": 1024,
+    "dataset": "FB15k-237"
   },
-  "dataset": "FB15k-237",
-  "query_weighted_relation_mrr": 0.2821794774552917,
-  "weighted_mrr_abs_difference": 7.27898297192553e-11
+  "checkpoint": "checkpoints/final/FB15k-237/transe_seed0.pt",
+  "checkpoint_sha256": "c93803bb672d344214cf4f7f6b1447489ef076e17ceb884cdbe0e9d74d3b5302"
 }

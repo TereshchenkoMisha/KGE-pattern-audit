@@ -1,0 +1,31 @@
+{
+  "model": "rotate",
+  "seed": 4,
+  "split": "test",
+  "filter_splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "n_triples": 20466,
+  "n_relations": 224,
+  "mrr": 0.2973614230588728,
+  "hits@1": 0.2057558878139353,
+  "hits@3": 0.32563764291996483,
+  "hits@10": 0.4848529268054334,
+  "n_queries": 40932,
+  "config": {
+    "model": "rotate",
+    "dataset_dir": "data/FB15k-237",
+    "loss": "logistic",
+    "embedding_dim": 200,
+    "learning_rate": 0.0005,
+    "num_negatives": 50,
+    "gamma": 12.0,
+    "epochs": 100,
+    "batch_size": 1024
+  },
+  "dataset": "FB15k-237",
+  "query_weighted_relation_mrr": 0.29736142373986124,
+  "weighted_mrr_abs_difference": 6.809884323111248e-10
+}
