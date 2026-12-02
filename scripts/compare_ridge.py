@@ -20,7 +20,7 @@ from scripts.freeze_folds import validate_frozen_folds
 
 
 FEATURES = ["symmetry", "inversion", "composition", "one_to_n"]
-NUMERIC = ["train_count", *FEATURES, "filtered_mrr", "validation_queries"]
+NUMERIC = ["train_count", *FEATURES, "filtered_mrr", "n_queries"]
 ALPHAS = np.logspace(-4, 4, 33)
 
 
@@ -32,16 +32,16 @@ def load_inputs(features_path: Path, mrr_path: Path) -> tuple[pd.DataFrame, pd.D
         features = features.rename(columns={"tails_per_head": "one_to_n"})
     if "filtered_mrr" not in mrr and "mrr" in mrr:
         mrr = mrr.rename(columns={"mrr": "filtered_mrr"})
-    if "validation_queries" not in mrr and "n_queries" in mrr:
-        mrr = mrr.rename(columns={"n_queries": "validation_queries"})
+    if "n_queries" not in mrr and "validation_queries" in mrr:
+        mrr = mrr.rename(columns={"validation_queries": "n_queries"})
     required_features = {"relation_id", "train_count", *FEATURES}
-    required_mrr = {"relation_id", "filtered_mrr", "validation_queries"}
+    required_mrr = {"relation_id", "filtered_mrr", "n_queries"}
     if missing := required_features - set(features.columns):
         raise ValueError(f"relation_features.csv is missing columns: {sorted(missing)}")
     if missing := required_mrr - set(mrr.columns):
         raise ValueError(f"relation_mrr_val.csv is missing columns: {sorted(missing)}")
     features = features[["relation_id", "train_count", *FEATURES]]
-    mrr = mrr[["relation_id", "filtered_mrr", "validation_queries"]]
+    mrr = mrr[["relation_id", "filtered_mrr", "n_queries"]]
     for name, frame in (("relation_features.csv", features), ("relation_mrr_val.csv", mrr)):
         # Reject duplicate keys before joining so relations cannot be multiplied.
         duplicate_ids = frame.loc[frame["relation_id"].duplicated(keep=False), "relation_id"]
@@ -61,12 +61,12 @@ def load_inputs(features_path: Path, mrr_path: Path) -> tuple[pd.DataFrame, pd.D
         prior = joined.loc[mask, "exclusion_reason"]
         joined.loc[mask, "exclusion_reason"] = np.where(prior.eq(""), reason, prior + ";" + reason)
 
-    add_reason(joined["_merge"].eq("left_only"), "missing_validation_mrr_row")
+    add_reason(joined["_merge"].eq("left_only"), "missing_relation_mrr_row")
     add_reason(joined["_merge"].eq("right_only"), "missing_relation_features_row")
     add_reason(joined["train_count"].notna() & joined["train_count"].lt(50), "fewer_than_50_unique_train_triples")
     add_reason(
-        joined["validation_queries"].notna() & joined["validation_queries"].lt(1),
-        "no_validation_queries",
+        joined["n_queries"].notna() & joined["n_queries"].lt(1),
+        "no_queries_in_evaluated_split",
     )
     bad_values = joined[NUMERIC].isna().any(axis=1) & joined["_merge"].eq("both")
     add_reason(bad_values, "missing_or_non_numeric_required_value")
@@ -101,7 +101,7 @@ def synthetic_input() -> pd.DataFrame:
             "composition": pattern[:, 2],
             "one_to_n": one_to_n,
             "filtered_mrr": mrr,
-            "validation_queries": rng.integers(10, 300, n),
+            "n_queries": rng.integers(10, 300, n),
         }
     )
 
@@ -163,20 +163,29 @@ def compare(
     seed: int = 0,
     fold_map: pd.DataFrame | None = None,
     run_ablations: bool = False,
+    leave_one_out: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict, pd.DataFrame, pd.DataFrame]:
     data = data.sort_values("relation_id", kind="stable").reset_index(drop=True)
     n = len(data)
-    if n < 10:
+    if leave_one_out and n < 3:
+        raise ValueError(f"Leave-one-relation-out needs at least 3 eligible relations; got {n}")
+    if not leave_one_out and n < 10:
         raise ValueError(f"Need at least 10 eligible relations for five-fold nested CV; got {n}")
     if data["relation_id"].duplicated().any():
         raise ValueError("Eligible input must contain one row per relation_id")
     y = data["filtered_mrr"].to_numpy(float)
-    query_counts = data["validation_queries"].to_numpy(float)
+    query_counts = data["n_queries"].to_numpy(float)
     if not np.isfinite(query_counts).all() or (query_counts <= 0).any():
         raise ValueError("Every evaluated relation must have a positive query count")
     frequency = np.log(data[["train_count"]].to_numpy(float))
     pattern = np.column_stack([frequency, data[FEATURES].to_numpy(float)])
-    if fold_map is None:
+    if leave_one_out:
+        if fold_map is not None:
+            raise ValueError("Leave-one-relation-out cannot use the frozen five-fold map")
+        fold_id = np.arange(1, n + 1, dtype=int)
+        indices = np.arange(n)
+        outer = [(indices[indices != held_out], np.array([held_out])) for held_out in range(n)]
+    elif fold_map is None:
         shuffled = np.random.RandomState(seed).permutation(n)
         fold_id = np.empty(n, dtype=int)
         fold_id[shuffled] = np.arange(n) % 5 + 1
@@ -193,12 +202,13 @@ def compare(
         fold_id = fold_id.astype(int)
         if not set(fold_id).issubset({1, 2, 3, 4, 5}):
             raise ValueError("Fold values must be integers from 1 through 5")
-    outer = [(np.flatnonzero(fold_id != f), np.flatnonzero(fold_id == f)) for f in range(1, 6)]
+    if not leave_one_out:
+        outer = [(np.flatnonzero(fold_id != f), np.flatnonzero(fold_id == f)) for f in range(1, 6)]
     baseline_pred, baseline_alpha = _predict_nested(frequency, y, outer)
     pattern_pred, pattern_alpha = _predict_nested(pattern, y, outer)
 
-    predictions = data[["relation_id", "filtered_mrr", "validation_queries"]].rename(
-        columns={"filtered_mrr": "true_mrr", "validation_queries": "n_queries"}
+    predictions = data[["relation_id", "filtered_mrr", "n_queries"]].rename(
+        columns={"filtered_mrr": "true_mrr"}
     )
     predictions.insert(1, "fold", fold_id)
     predictions["baseline_prediction"] = baseline_pred
@@ -233,10 +243,10 @@ def compare(
     }
     folds = pd.DataFrame(
         {
-            "fold": range(1, 6),
+            "fold": range(1, len(outer) + 1),
             "held_out_relations": [
                 ";".join(predictions.loc[predictions["fold"].eq(f), "relation_id"].astype(str))
-                for f in range(1, 6)
+                for f in range(1, len(outer) + 1)
             ],
             "baseline_alpha": baseline_alpha,
             "pattern_alpha": pattern_alpha,
@@ -281,7 +291,7 @@ def run_synthetic(output_dir: Path, run_ablations: bool = False) -> dict:
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         source[["relation_id", "train_count", *FEATURES]].to_csv(tmp / "relation_features.csv", index=False)
-        source[["relation_id", "filtered_mrr", "validation_queries"]].to_csv(
+        source[["relation_id", "filtered_mrr", "n_queries"]].to_csv(
             tmp / "relation_mrr_val.csv", index=False
         )
         joined, eligible = load_inputs(tmp / "relation_features.csv", tmp / "relation_mrr_val.csv")
@@ -317,6 +327,7 @@ def run_real(
     seed: int,
     fold_map_path: Path | None = None,
     run_ablations: bool = False,
+    leave_one_out: bool = False,
 ) -> dict:
     started = time.perf_counter()
     joined, eligible = load_inputs(features, mrr)
@@ -332,14 +343,20 @@ def run_real(
     (output_dir / "eligibility.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
     fold_map = validate_frozen_folds(features, fold_map_path) if fold_map_path else None
     predictions, folds, metrics, ablations, ablation_rows = compare(
-        eligible, seed, fold_map=fold_map, run_ablations=run_ablations
+        eligible, seed, fold_map=fold_map, run_ablations=run_ablations,
+        leave_one_out=leave_one_out,
     )
     predictions.to_csv(output_dir / "predictions.csv", index=False)
     folds.to_csv(output_dir / "folds.csv", index=False)
     if run_ablations:
         ablations.to_csv(output_dir / "ablations.csv", index=False)
         ablation_rows.to_csv(output_dir / "ablation_predictions.csv", index=False)
-    metrics.update({**counts, "runtime_seconds": round(time.perf_counter() - started, 3), "fold_seed": seed})
+    metrics.update({
+        **counts,
+        "runtime_seconds": round(time.perf_counter() - started, 3),
+        "fold_seed": seed,
+        "outer_cv": "leave_one_relation_out" if leave_one_out else "five_fold",
+    })
     (output_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     return metrics
 
@@ -352,9 +369,12 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--fold-map", type=Path)
     parser.add_argument("--ablations", action="store_true")
+    parser.add_argument("--leave-one-out", action="store_true")
     parser.add_argument("--synthetic", action="store_true")
     args = parser.parse_args()
     if args.synthetic:
+        if args.leave_one_out:
+            parser.error("--leave-one-out applies only to real analysis")
         output_dir = args.output_dir or Path("results/synthetic_ridge")
         result = run_synthetic(output_dir, args.ablations)
     else:
@@ -367,6 +387,7 @@ def main() -> None:
             args.seed,
             fold_map_path=args.fold_map,
             run_ablations=args.ablations,
+            leave_one_out=args.leave_one_out,
         )
     print(json.dumps(result, indent=2))
 
