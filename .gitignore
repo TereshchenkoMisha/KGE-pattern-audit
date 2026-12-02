@@ -4,3 +4,4 @@ data/
 venv/
 
 /scripts/run_issues_18_19.sh
+/scripts/run_issue17.sh

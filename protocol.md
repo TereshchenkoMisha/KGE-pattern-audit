@@ -18,9 +18,18 @@ The confirmatory experiment is conducted on FB15k-237 for TransE, DistMult, Comp
 
 **WN18RR tuning deviation:** during execution on 2026-12-01, after the first completed WN18RR validation trials for TransE and DistMult had been observed, the WN18RR budget was reduced from eight to three trials per model to bound compute for its descriptive analysis. FB15k-237 remains at eight trials per model. Treat WN18RR tuning and selected configurations as descriptive and exploratory; this does not change the confirmatory FB15k-237 budget or success criterion.
 
-**WN18RR seed deviation:** summaries are planned for seeds 0-2 (three per model); any additional completed WN seeds remain source artifacts but are outside the agreed summary budget. This applies to all four models, including issues 17-19. FB15k-237 retains five seeds (0-4) for all four models. WN18RR seed means and variation are descriptive and are not compared as confirmatory evidence. The 2026-12-02 merge added WN18RR DistMult and ComplEx per-seed validation/test tables and logs for seeds 0-2. WN18RR TransE and RotatE test tables are still absent, and no final `.pt` checkpoints are tracked for any of these runs. Issue 17 therefore remains incomplete; the current WN18RR outputs are only partial and cannot be re-evaluated from saved weights. The earlier statement that WN18RR test results were already included was unsupported by the checkout at that time.
+**WN18RR seed deviation:** summaries are planned for seeds 0-2 (three per model); any additional completed WN seeds remain source artifacts but are outside the agreed summary budget. This applies to all four models, including issues 17-19. FB15k-237 retains five seeds (0-4) for all four models. WN18RR seed means and variation are descriptive and are not compared as confirmatory evidence. The initial 2026-12-02 repository audit found no WN18RR final test outputs or final checkpoints; issue 17 was incomplete at that point. The earlier statement that WN18RR test results were already included was unsupported by this checkout.
 
-**Artifact recovery:** ten existing FB15k-237 TransE/RotatE test tables are retained as exploratory source outcomes. Their final checkpoints, training logs and validation outputs are absent from this checkout; its sole legacy TransE checkpoint is the pilot configuration. Recover and validate final weights and provenance before claiming reproducible completion. An explicit rerun uses a separate output root and remains exploratory for these already inspected outcomes.
+**Artifact recovery:** ten existing FB15k-237 TransE/RotatE test tables are retained as exploratory source outcomes. At the initial audit, their final checkpoints, training logs and validation outputs were absent; the sole legacy TransE checkpoint was the pilot configuration. Recover original weights or document explicit new runs with matching weights and outcomes before claiming reproducible completion. A rerun preserves original outputs in a separate archive or uses a separate output root, and remains exploratory for these already inspected outcomes.
+
+**Subsequent execution update:** issue 17 has now been completed through explicit
+new TransE/RotatE runs on both datasets. Original FB15k-237 CSV/JSON outcomes are
+preserved in `results/archive/issue17_original_fb15k237/`; canonical output paths
+contain the new reruns and their matching final artifacts. The complete local
+inventory passes 32/32. The FB TransE/RotatE reruns remain exploratory because
+those test outcomes had already been inspected; this does not restore a
+prospective freeze. `.pt` availability to collaborators must be documented
+separately from local completeness.
 
 ## Filtered ranking convention
 
