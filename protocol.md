@@ -18,7 +18,13 @@ The confirmatory experiment is conducted on FB15k-237 for TransE, DistMult, Comp
 
 **WN18RR tuning deviation:** during execution on 2026-12-01, after the first completed WN18RR validation trials for TransE and DistMult had been observed, the WN18RR budget was reduced from eight to three trials per model to bound compute for its descriptive analysis. FB15k-237 remains at eight trials per model. Treat WN18RR tuning and selected configurations as descriptive and exploratory; this does not change the confirmatory FB15k-237 budget or success criterion.
 
-**WN18RR seed deviation:** the team marked issue 17 complete before this task. WN18RR test results are included for all four models. For this descriptive analysis, summaries use seeds 0-2 (three per model); any additional completed WN seeds remain source artifacts but are outside the agreed summary budget. FB15k-237 retains five seeds (0-4) for all four models. WN18RR seed means and variation are descriptive and are not compared as confirmatory evidence.
+**WN18RR seed deviation:** summaries are planned for seeds 0-2 (three per model); any additional completed WN seeds remain source artifacts but are outside the agreed summary budget. This applies to all four models, including issues 17-19. FB15k-237 retains five seeds (0-4) for all four models. WN18RR seed means and variation are descriptive and are not compared as confirmatory evidence. The 2026-12-02 repository audit found no WN18RR final test outputs or final checkpoints; issue 17 remains incomplete until those artifacts are supplied or the pending runs are executed. The earlier statement that WN18RR test results were already included was unsupported by this checkout.
+
+**Artifact recovery:** ten existing FB15k-237 TransE/RotatE test tables are retained as exploratory source outcomes. Their final checkpoints, training logs and validation outputs are absent from this checkout; its sole legacy TransE checkpoint is the pilot configuration. Recover and validate final weights and provenance before claiming reproducible completion. An explicit rerun uses a separate output root and remains exploratory for these already inspected outcomes.
+
+## Filtered ranking convention
+
+Each evaluated triple produces one head query and one tail query, ranked over all entity IDs. Validation filters other known true answers from train+validation; test filters train+validation+test. The target score is obtained from the same candidate-score matrix and the target remains among the candidates after filtering. Ties use the optimistic rank `1 + number of strictly higher scores`. Per-relation MRR is the mean reciprocal rank over both directions, with `n_queries` recorded. The query-count-weighted mean of relation MRR equals global MRR; CSV comparisons allow eight-decimal rounding.
 
 ## Feature definitions
 
@@ -38,6 +44,13 @@ Relations with fewer than **50 distinct training triples** are excluded as targe
 On FB15k-237, feature relation IDs with at least 50 unique training triples are sorted by `relation_id`, shuffled once with a separate fold-assignment seed of `0`, and assigned round-robin to five folds for relation-level cross-validation. The resulting 236-row assignment is saved in `results/fb15k237_confirmatory/fold_assignment.csv`; its JSON sidecar records the source feature-table SHA-256. The map is frozen from training features and remains fixed across outcomes. Each fold holds out its relation types while Ridge is fitted on the other four folds. The same map is used for both Ridge models and all four KGE outcomes. Relations below the 50-triple threshold and relations without queries in the evaluated split are excluded from that outcome's Ridge evaluation; IDs and reasons are recorded separately. A relation without queries is not assigned a fabricated MRR, and the remaining relations keep their preassigned fold numbers.
 
 WN18RR relation types are deferred until after the midway check. Its descriptive feature and MRR reporting includes per-relation support counts; any leave-one-relation-out Ridge results apply the same 50-triple eligibility threshold and are interpreted as exploratory.
+
+On 2026-12-02 the fold sidecar paths and hash convention were made portable:
+UTF-8 text with LF endings is hashed for the feature snapshot and assignment;
+the original Windows/CRLF source hash is retained. The historical CSVs and fold
+membership are unchanged. Current feature extraction corrects reporting-only
+availability flags for four FB15k-237 relations; the historical snapshot is
+retained, and those flags are not Ridge predictors.
 
 ## Pilot models and evaluation
 

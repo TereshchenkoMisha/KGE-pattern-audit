@@ -5,10 +5,12 @@ Usage (from the repository root):
 """
 
 import argparse
+import json
 import random
 import sys
 import time
 from datetime import datetime, timezone
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +19,7 @@ import torch.nn.functional as F
 import torch_geometric
 import yaml
 
-from src.dataset.loader import load_kg_dataset, normalize_dataset_name
+from src.dataset.loader import load_kg_dataset, normalize_dataset_name, portable_path
 from src.models.kge import build_model
 
 
@@ -37,7 +39,10 @@ def get_device() -> torch.device:
 
 def load_config(path: Path) -> dict:
     with Path(path).open(encoding="utf-8") as file:
-        return yaml.safe_load(file)
+        config = yaml.safe_load(file)
+    if "dataset_dir" in config:
+        config["dataset_dir"] = portable_path(config["dataset_dir"]).as_posix()
+    return config
 
 
 def load_graph(
@@ -55,13 +60,30 @@ def load_graph(
     return splits, num_entities, num_relations
 
 
-def run_paths(model_name: str, seed: int, dataset_name: str = "FB15k-237") -> dict[str, Path]:
+def run_paths(
+    model_name: str, seed: int, dataset_name: str = "FB15k-237", output_root: Path = Path(".")
+) -> dict[str, Path]:
     dataset_name = normalize_dataset_name(dataset_name)
     dataset_component = Path() if dataset_name == "FB15k-237" else Path(dataset_name)
     return {
-        "checkpoint": Path("checkpoints") / dataset_component / f"{model_name}_seed{seed}.pt",
-        "log": Path("logs") / dataset_component / f"{model_name}_seed{seed}.log",
+        "checkpoint": output_root / "checkpoints" / "final" / dataset_name / f"{model_name}_seed{seed}.pt",
+        "config": output_root / "checkpoints" / "final" / dataset_name / f"{model_name}_seed{seed}.json",
+        "log": output_root / "logs" / "final" / dataset_name / f"{model_name}_seed{seed}.log",
+        "results": output_root / "results" / "kge" / dataset_component / model_name,
     }
+
+
+def save_checkpoint(model, config: dict, seed: int, info: dict, paths: dict) -> None:
+    """Save training immediately, then enrich the same checkpoint after validation."""
+    metadata = {
+        "config": config, "seed": seed,
+        "created_at_utc": datetime.now(timezone.utc).isoformat(), **info,
+    }
+    paths["checkpoint"].parent.mkdir(parents=True, exist_ok=True)
+    temporary = paths["checkpoint"].with_suffix(".pt.tmp")
+    torch.save({"model_state_dict": model.state_dict(), **metadata}, temporary)
+    temporary.replace(paths["checkpoint"])
+    paths["config"].write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
 
 def negative_sampling(positive: torch.Tensor, num_entities: int, num_negatives: int) -> torch.Tensor:
@@ -155,8 +177,11 @@ def train(config: dict, seed: int, device: torch.device, log_path: Path | None =
         "dataset": dataset_name,
         "training_seconds": training_seconds,
         "python_version": sys.version.split()[0],
-        "torch_version": torch.__version__,
-        "torch_geometric_version": torch_geometric.__version__,
+        "torch_version": str(torch.__version__),
+        "torch_geometric_version": str(torch_geometric.__version__),
+        "package_versions": {name: version(name) for name in (
+            "torch", "torch-geometric", "numpy", "PyYAML", "pandas", "scikit-learn"
+        )},
         "device": str(device),
     }
 
@@ -165,16 +190,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--output-root", type=Path, default=Path("."))
+    parser.add_argument("--overwrite", action="store_true", help="Replace an existing training run")
     args = parser.parse_args()
 
     config = load_config(args.config)
     dataset_name = normalize_dataset_name(config.get("dataset"), config["dataset_dir"])
     config["dataset"] = dataset_name
     device = get_device()
-    paths = run_paths(config["model"], args.seed, dataset_name)
+    paths = run_paths(config["model"], args.seed, dataset_name, args.output_root)
+    if not args.overwrite:
+        existing = [str(paths[key]) for key in ("checkpoint", "config", "log") if paths[key].exists()]
+        if existing:
+            raise FileExistsError(f"Run already exists: {existing}. Use a separate --output-root or --overwrite.")
     print(f"Dataset: {dataset_name}, model: {config['model']}, seed: {args.seed}, device: {device}")
 
     model, info = train(config, args.seed, device, log_path=paths["log"])
+    # Preserve the expensive training even if validation is interrupted or fails.
+    save_checkpoint(model, config, args.seed, info, paths)
 
     # Save the validation result with each trained seed before any test evaluation.
     from scripts.evaluate_kge import (
@@ -190,8 +223,7 @@ def main():
     weighted_mrr = relation_weighted_mrr(relation_rr)
     if abs(weighted_mrr - validation["mrr"]) > 1e-12:
         raise AssertionError("Query-count-weighted validation relation MRR must equal global MRR")
-    dataset_component = Path() if dataset_name == "FB15k-237" else Path(dataset_name)
-    validation_dir = Path("results") / "kge" / dataset_component / config["model"]
+    validation_dir = paths["results"]
     validation_path = validation_dir / f"seed{args.seed}_val_relation_mrr.csv"
     write_relation_mrr(relation_rr, validation_path, dataset_name, config["model"], args.seed)
     validation_summary = {
@@ -215,17 +247,7 @@ def main():
     info["validation_mrr"] = validation["mrr"]
     info["validation_queries"] = validation["n_queries"]
 
-    paths["checkpoint"].parent.mkdir(parents=True, exist_ok=True)
-    torch.save(
-        {
-            "model_state_dict": model.state_dict(),
-            "config": config,
-            "seed": args.seed,
-            "created_at_utc": datetime.now(timezone.utc).isoformat(),
-            **info,
-        },
-        paths["checkpoint"],
-    )
+    save_checkpoint(model, config, args.seed, info, paths)
     print(f"Checkpoint saved to: {paths['checkpoint']}")
     print(f"Log saved to: {paths['log']}")
 

@@ -4,11 +4,35 @@ import unittest
 import csv
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
+
+import torch
 
 from src.features.composition import composition_scores, write_feature_table
+from scripts.extract_features import extract_and_audit
 
 
 class CompositionSupportTest(unittest.TestCase):
+    def test_feature_extraction_ignores_held_out_triples_and_checks_saved_body(self):
+        train = torch.tensor(
+            [[h, 0, 100 + h] for h in range(10)]
+            + [[100 + h, 1, 200 + h] for h in range(10)]
+            + [[h, 2, 200 + h] for h in range(10)]
+        )
+        splits = {"train": train, "val": torch.tensor([[999, 3, 998]]),
+                  "test": torch.tensor([[200, 2, 0]])}
+        with tempfile.TemporaryDirectory() as temporary, \
+             patch("scripts.extract_features.load_kg_dataset", return_value=splits):
+            output = Path(temporary)
+            audit = extract_and_audit("WN18RR", output)
+            self.assertEqual(audit["unique_train_triples"], 30)
+            self.assertEqual(audit["relation_types"], 3)
+            check = audit["manual_best_body_check"]
+            self.assertEqual(check["method"], "independent_join_of_train_pairs")
+            self.assertEqual((check["relation_id"], check["matched_target_pairs"],
+                              check["distinct_pair_support"]), (2, 10, 10))
+            self.assertEqual(check["confidence"], 1.)
+
     def test_many_paths_to_one_pair_do_not_meet_support_threshold(self):
         pairs = {
             0: {(0, 100 + middle) for middle in range(10)},

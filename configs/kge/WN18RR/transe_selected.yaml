@@ -1,6 +1,6 @@
 # Selected by scripts/tune_kge.py: trial 1 of 3, validation MRR 0.19927 (dataset WN18RR, tuning seed 0).
 model: transe
-dataset_dir: data\WN18RR
+dataset_dir: data/WN18RR
 loss: margin
 p_norm: 1
 embedding_dim: 200

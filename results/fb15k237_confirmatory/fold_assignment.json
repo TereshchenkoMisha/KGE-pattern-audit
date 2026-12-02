@@ -1,11 +1,15 @@
 {
-  "feature_table": "results\\fb15k237_val_ridge\\relation_features.csv",
-  "feature_table_sha256": "dd70057266b52be67bee96bc1b35c2184a77ba80924fc14a208148d7864d8a2c",
+  "feature_table": "results/fb15k237_val_ridge/relation_features.csv",
+  "feature_table_sha256": "a32fe3bf71b69580550418ae9b5b3c13ed606baad51a422eb7047ebeed4b8dd4",
   "n_feature_relations": 237,
   "n_fold_relations": 236,
   "minimum_unique_train_triples": 50,
   "folds": 5,
   "seed": 0,
   "assignment": "sort relation_id, shuffle with NumPy RandomState(seed), assign round-robin",
-  "fold_assignment": "results\\fb15k237_confirmatory\\fold_assignment.csv"
+  "fold_assignment": "results/fb15k237_confirmatory/fold_assignment.csv",
+  "legacy_feature_table_sha256_crlf": "dd70057266b52be67bee96bc1b35c2184a77ba80924fc14a208148d7864d8a2c",
+  "fold_assignment_sha256": "36998e6ea4cf174fab1b4011e5fe490dd12538fb9c8725908cc3d0f54acf2c58",
+  "hash_normalization": "utf8_lf",
+  "hash_migration_note": "2026-12-02: normalize line endings and paths; retain original CRLF hash. Feature snapshot and fold assignment unchanged."
 }

@@ -1,6 +1,7 @@
-torch
-torch-geometric
-PyYAML
-numpy
-pandas
-scikit-learn
+# Tested on Python 3.12. Historical runs retain their recorded package versions.
+torch==2.15.0
+torch-geometric==2.8.1
+PyYAML==6.0.4
+numpy==2.3.5
+pandas==2.2.3
+scikit-learn==1.9.1

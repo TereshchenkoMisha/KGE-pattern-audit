@@ -16,6 +16,8 @@ from sklearn.model_selection import GridSearchCV, KFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from scripts.freeze_folds import validate_frozen_folds
+
 
 FEATURES = ["symmetry", "inversion", "composition", "one_to_n"]
 NUMERIC = ["train_count", *FEATURES, "filtered_mrr", "validation_queries"]
@@ -328,7 +330,7 @@ def run_real(
         "n_excluded": int(len(joined) - len(eligible)),
     }
     (output_dir / "eligibility.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
-    fold_map = pd.read_csv(fold_map_path) if fold_map_path else None
+    fold_map = validate_frozen_folds(features, fold_map_path) if fold_map_path else None
     predictions, folds, metrics, ablations, ablation_rows = compare(
         eligible, seed, fold_map=fold_map, run_ablations=run_ablations
     )

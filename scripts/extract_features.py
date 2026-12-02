@@ -10,12 +10,7 @@ from pathlib import Path
 
 from src.dataset.loader import DATASET_NAMES, load_kg_dataset, normalize_dataset_name
 from src.dataset.loader_fb15k_237 import DATA_DIR
-from src.features.composition import (
-    build_adjacency,
-    collect_supported_pairs,
-    composition_scores,
-    write_feature_table,
-)
+from src.features.composition import composition_scores, write_feature_table
 from src.features.relation_features import group_train_pairs, write_base_feature_table
 
 
@@ -71,22 +66,23 @@ def extract_and_audit(dataset: str, output_dir: Path, min_support: int = 10) -> 
                 result.scores[relation_id], int(relation_id in result.best_bodies),
             ])
 
-    # Manually verify one saved best body against its deduplicated endpoint-pair set.
+    # Independently reconstruct one saved body without the composition join helpers.
     manual_check = None
     if result.best_bodies:
         relation_id = min(result.best_bodies)
         (body_p, body_q), numerator, denominator = result.best_bodies[relation_id]
-        incoming, outgoing = build_adjacency(pairs_by_relation)
-        middle_nodes = [
-            middle
-            for middle in incoming.keys() & outgoing.keys()
-            if body_p in incoming[middle] and body_q in outgoing[middle]
-        ]
-        supported_pairs = collect_supported_pairs((body_p, body_q), middle_nodes, incoming, outgoing)
+        second_edges = {}
+        for middle, tail in pairs_by_relation[body_q]:
+            second_edges.setdefault(middle, set()).add(tail)
+        supported_pairs = {
+            (head, tail)
+            for head, middle in pairs_by_relation[body_p]
+            for tail in second_edges.get(middle, ())
+        }
         manual_support = len(supported_pairs)
         manual_matches = len(supported_pairs & pairs_by_relation[relation_id])
         if manual_support != denominator or manual_matches != numerator:
-            raise AssertionError("Saved best-body support does not match the deduplicated manual count")
+            raise AssertionError("Saved best-body support does not match the independent join")
         if manual_support < min_support:
             raise AssertionError("Saved best body does not meet the distinct-pair support threshold")
         manual_check = {
@@ -97,6 +93,7 @@ def extract_and_audit(dataset: str, output_dir: Path, min_support: int = 10) -> 
             "matched_target_pairs": manual_matches,
             "confidence": manual_matches / manual_support,
             "passed": True,
+            "method": "independent_join_of_train_pairs",
         }
 
     raw_train_count = int(train_triples.size(0))
@@ -118,10 +115,10 @@ def extract_and_audit(dataset: str, output_dir: Path, min_support: int = 10) -> 
         "composition_seconds": round(composition_seconds, 3),
         "manual_best_body_check": manual_check,
         "outputs": {
-            "features": str(feature_path),
-            "support": str(support_path),
-            "relations_below_50": str(below_threshold_path),
-            "best_composition_bodies": str(bodies_path),
+            "features": feature_path.as_posix(),
+            "support": support_path.as_posix(),
+            "relations_below_50": below_threshold_path.as_posix(),
+            "best_composition_bodies": bodies_path.as_posix(),
         },
     }
     (output_dir / "composition_audit.json").write_text(

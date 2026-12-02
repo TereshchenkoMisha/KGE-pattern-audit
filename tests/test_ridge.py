@@ -7,10 +7,26 @@ from pathlib import Path
 import pandas as pd
 
 from scripts.compare_ridge import compare, synthetic_input
-from scripts.freeze_folds import freeze_folds
+from scripts.freeze_folds import freeze_folds, validate_frozen_folds
 
 
 class RidgeAnalysisTest(unittest.TestCase):
+    def test_freeze_validation_accepts_crlf_and_rejects_changed_values(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            features = root / "features.csv"
+            folds = root / "folds.csv"
+            synthetic_input()[["relation_id", "train_count"]].to_csv(features, index=False)
+            expected = freeze_folds(features, folds)
+            for path in (features, folds):
+                path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+            self.assertTrue(validate_frozen_folds(features, folds).equals(expected))
+            frame = pd.read_csv(features)
+            frame.loc[0, "train_count"] += 1
+            frame.to_csv(features, index=False)
+            with self.assertRaisesRegex(ValueError, "Feature snapshot"):
+                validate_frozen_folds(features, folds)
+
     def test_frozen_map_and_weighted_bootstrap_and_ablations(self):
         data = synthetic_input()
         with tempfile.TemporaryDirectory() as tmp:
