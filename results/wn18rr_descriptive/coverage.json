@@ -1,0 +1,24 @@
+{
+  "dataset": "WN18RR",
+  "status": "complete",
+  "models": [
+    "transe",
+    "distmult",
+    "complex",
+    "rotate"
+  ],
+  "missing_models": [],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_relation_model_rows": 44,
+  "n_relations_per_model": {
+    "transe": 11,
+    "distmult": 11,
+    "complex": 11,
+    "rotate": 11
+  },
+  "metric": "filtered test per-relation MRR mean and sample standard deviation across seeds"
+}

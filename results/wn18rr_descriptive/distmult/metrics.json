@@ -19,7 +19,7 @@
   "n_relations_before_filter": 11,
   "n_relations_after_filter": 11,
   "n_excluded": 0,
-  "runtime_seconds": 22.148,
+  "runtime_seconds": 10.449,
   "fold_seed": 0,
   "outer_cv": "leave_one_relation_out"
 }

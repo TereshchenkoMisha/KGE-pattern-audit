@@ -1,9 +1,109 @@
 {
-  "checked_at_utc": "2026-12-02T10:09:40.281927+00:00",
-  "n_expected": 16,
+  "checked_at_utc": "2026-12-02T15:15:59.513129+00:00",
+  "n_expected": 32,
   "n_complete": 0,
-  "n_valid_test_tables": 16,
+  "n_valid_test_tables": 32,
   "runs": [
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 0,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/transe_seed0.pt",
+        "config": "checkpoints/final/FB15k-237/transe_seed0.json",
+        "log": "logs/final/FB15k-237/transe_seed0.log",
+        "val_csv": "results/kge/transe/seed0_val_relation_mrr.csv",
+        "val_summary": "results/kge/transe/seed0_val_summary.json",
+        "test_csv": "results/kge/transe/seed0_test_relation_mrr.csv",
+        "test_summary": "results/kge/transe/seed0_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 1,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/transe_seed1.pt",
+        "config": "checkpoints/final/FB15k-237/transe_seed1.json",
+        "log": "logs/final/FB15k-237/transe_seed1.log",
+        "val_csv": "results/kge/transe/seed1_val_relation_mrr.csv",
+        "val_summary": "results/kge/transe/seed1_val_summary.json",
+        "test_csv": "results/kge/transe/seed1_test_relation_mrr.csv",
+        "test_summary": "results/kge/transe/seed1_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 2,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/transe_seed2.pt",
+        "config": "checkpoints/final/FB15k-237/transe_seed2.json",
+        "log": "logs/final/FB15k-237/transe_seed2.log",
+        "val_csv": "results/kge/transe/seed2_val_relation_mrr.csv",
+        "val_summary": "results/kge/transe/seed2_val_summary.json",
+        "test_csv": "results/kge/transe/seed2_test_relation_mrr.csv",
+        "test_summary": "results/kge/transe/seed2_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 3,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/transe_seed3.pt",
+        "config": "checkpoints/final/FB15k-237/transe_seed3.json",
+        "log": "logs/final/FB15k-237/transe_seed3.log",
+        "val_csv": "results/kge/transe/seed3_val_relation_mrr.csv",
+        "val_summary": "results/kge/transe/seed3_val_summary.json",
+        "test_csv": "results/kge/transe/seed3_test_relation_mrr.csv",
+        "test_summary": "results/kge/transe/seed3_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 4,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/transe_seed4.pt",
+        "config": "checkpoints/final/FB15k-237/transe_seed4.json",
+        "log": "logs/final/FB15k-237/transe_seed4.log",
+        "val_csv": "results/kge/transe/seed4_val_relation_mrr.csv",
+        "val_summary": "results/kge/transe/seed4_val_summary.json",
+        "test_csv": "results/kge/transe/seed4_test_relation_mrr.csv",
+        "test_summary": "results/kge/transe/seed4_test_summary.json"
+      }
+    },
     {
       "dataset": "FB15k-237",
       "model": "distmult",
@@ -205,6 +305,166 @@
       }
     },
     {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 0,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/rotate_seed0.pt",
+        "config": "checkpoints/final/FB15k-237/rotate_seed0.json",
+        "log": "logs/final/FB15k-237/rotate_seed0.log",
+        "val_csv": "results/kge/rotate/seed0_val_relation_mrr.csv",
+        "val_summary": "results/kge/rotate/seed0_val_summary.json",
+        "test_csv": "results/kge/rotate/seed0_test_relation_mrr.csv",
+        "test_summary": "results/kge/rotate/seed0_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 1,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/rotate_seed1.pt",
+        "config": "checkpoints/final/FB15k-237/rotate_seed1.json",
+        "log": "logs/final/FB15k-237/rotate_seed1.log",
+        "val_csv": "results/kge/rotate/seed1_val_relation_mrr.csv",
+        "val_summary": "results/kge/rotate/seed1_val_summary.json",
+        "test_csv": "results/kge/rotate/seed1_test_relation_mrr.csv",
+        "test_summary": "results/kge/rotate/seed1_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 2,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/rotate_seed2.pt",
+        "config": "checkpoints/final/FB15k-237/rotate_seed2.json",
+        "log": "logs/final/FB15k-237/rotate_seed2.log",
+        "val_csv": "results/kge/rotate/seed2_val_relation_mrr.csv",
+        "val_summary": "results/kge/rotate/seed2_val_summary.json",
+        "test_csv": "results/kge/rotate/seed2_test_relation_mrr.csv",
+        "test_summary": "results/kge/rotate/seed2_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 3,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/rotate_seed3.pt",
+        "config": "checkpoints/final/FB15k-237/rotate_seed3.json",
+        "log": "logs/final/FB15k-237/rotate_seed3.log",
+        "val_csv": "results/kge/rotate/seed3_val_relation_mrr.csv",
+        "val_summary": "results/kge/rotate/seed3_val_summary.json",
+        "test_csv": "results/kge/rotate/seed3_test_relation_mrr.csv",
+        "test_summary": "results/kge/rotate/seed3_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 4,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/rotate_seed4.pt",
+        "config": "checkpoints/final/FB15k-237/rotate_seed4.json",
+        "log": "logs/final/FB15k-237/rotate_seed4.log",
+        "val_csv": "results/kge/rotate/seed4_val_relation_mrr.csv",
+        "val_summary": "results/kge/rotate/seed4_val_summary.json",
+        "test_csv": "results/kge/rotate/seed4_test_relation_mrr.csv",
+        "test_summary": "results/kge/rotate/seed4_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "transe",
+      "seed": 0,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/transe_seed0.pt",
+        "config": "checkpoints/final/WN18RR/transe_seed0.json",
+        "log": "logs/final/WN18RR/transe_seed0.log",
+        "val_csv": "results/kge/WN18RR/transe/seed0_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/transe/seed0_val_summary.json",
+        "test_csv": "results/kge/WN18RR/transe/seed0_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/transe/seed0_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "transe",
+      "seed": 1,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/transe_seed1.pt",
+        "config": "checkpoints/final/WN18RR/transe_seed1.json",
+        "log": "logs/final/WN18RR/transe_seed1.log",
+        "val_csv": "results/kge/WN18RR/transe/seed1_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/transe/seed1_val_summary.json",
+        "test_csv": "results/kge/WN18RR/transe/seed1_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/transe/seed1_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "transe",
+      "seed": 2,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/transe_seed2.pt",
+        "config": "checkpoints/final/WN18RR/transe_seed2.json",
+        "log": "logs/final/WN18RR/transe_seed2.log",
+        "val_csv": "results/kge/WN18RR/transe/seed2_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/transe/seed2_val_summary.json",
+        "test_csv": "results/kge/WN18RR/transe/seed2_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/transe/seed2_test_summary.json"
+      }
+    },
+    {
       "dataset": "WN18RR",
       "model": "distmult",
       "seed": 0,
@@ -322,6 +582,66 @@
         "val_summary": "results/kge/WN18RR/complex/seed2_val_summary.json",
         "test_csv": "results/kge/WN18RR/complex/seed2_test_relation_mrr.csv",
         "test_summary": "results/kge/WN18RR/complex/seed2_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "rotate",
+      "seed": 0,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/rotate_seed0.pt",
+        "config": "checkpoints/final/WN18RR/rotate_seed0.json",
+        "log": "logs/final/WN18RR/rotate_seed0.log",
+        "val_csv": "results/kge/WN18RR/rotate/seed0_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/rotate/seed0_val_summary.json",
+        "test_csv": "results/kge/WN18RR/rotate/seed0_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/rotate/seed0_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "rotate",
+      "seed": 1,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/rotate_seed1.pt",
+        "config": "checkpoints/final/WN18RR/rotate_seed1.json",
+        "log": "logs/final/WN18RR/rotate_seed1.log",
+        "val_csv": "results/kge/WN18RR/rotate/seed1_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/rotate/seed1_val_summary.json",
+        "test_csv": "results/kge/WN18RR/rotate/seed1_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/rotate/seed1_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "rotate",
+      "seed": 2,
+      "complete": false,
+      "test_results_valid": true,
+      "missing": [
+        "checkpoint"
+      ],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/rotate_seed2.pt",
+        "config": "checkpoints/final/WN18RR/rotate_seed2.json",
+        "log": "logs/final/WN18RR/rotate_seed2.log",
+        "val_csv": "results/kge/WN18RR/rotate/seed2_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/rotate/seed2_val_summary.json",
+        "test_csv": "results/kge/WN18RR/rotate/seed2_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/rotate/seed2_test_summary.json"
       }
     }
   ]

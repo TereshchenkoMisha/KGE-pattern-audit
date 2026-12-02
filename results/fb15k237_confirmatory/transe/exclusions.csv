@@ -9,7 +9,7 @@ relation_id,train_count,symmetry,inversion,composition,one_to_n,filtered_mrr,n_q
 205,141,0.0,0.8794326241134752,1.0,1.0,,,missing_relation_mrr_row
 206,160,0.0,0.0,0.7708333333333334,1.0,,,missing_relation_mrr_row
 208,181,0.0,0.0,1.0,1.0,,,missing_relation_mrr_row
-209,37,0.0,0.0,0.2,1.0,0.52677563,6.0,fewer_than_50_unique_train_triples
+209,37,0.0,0.0,0.2,1.0,0.52623381,6.0,fewer_than_50_unique_train_triples
 213,198,0.0,0.0,1.0,1.0,,,missing_relation_mrr_row
 225,117,0.0,0.0,1.0,1.0,,,missing_relation_mrr_row
 234,149,0.0,0.0,0.7321428571428571,1.0,,,missing_relation_mrr_row
