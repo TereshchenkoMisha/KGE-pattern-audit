@@ -27,5 +27,7 @@ jobs:
           --output-dir results/ci_pilot
       - name: Check frozen confirmatory folds
         run: python -m scripts.freeze_folds --check
+      - name: Check final tables against canonical seed results
+        run: python -m scripts.export_report_tables --check
       - name: Check final artifact inventory
         run: python -m scripts.check_final_runs --allow-missing --output /tmp/final_run_audit.json

@@ -41,7 +41,9 @@ These are descriptive results over 11 relation types. They are reported as obser
 
 ## Artifact Inventory
 
-The current checkout contains 32 valid per-seed test tables. `results/final_run_audit.json` reports 0 of 32 complete runs because each final binary `.pt` checkpoint is absent; the per-seed configurations, logs, validation tables, test tables, and summaries are present. This inventory does not report a model re-evaluation from saved weights.
+The repository contains 32 valid per-seed test tables, configurations, logs, validation tables, and summaries. All 32 matching binary weights are published in the [Google Drive folder](https://drive.google.com/drive/folders/1ftI-olC0e49NJT_4xfmWPCOMqMfVNoHe?usp=sharing). The [weight manifest](../checkpoints/final/manifest.json) records archive and individual checkpoint SHA-256 values. The committed `results/final_run_audit.json` describes a checkout without downloaded weights; follow the README restoration steps and rerun the inventory to check local completeness. An inventory check does not constitute model re-evaluation from saved weights.
+
+Publication tables and figures can be rebuilt with `python -m scripts.build_report_assets`; captions are in [figure_captions.md](figure_captions.md).
 
 ## Commands
 

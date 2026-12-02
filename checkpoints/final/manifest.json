@@ -1,0 +1,270 @@
+{
+  "format_version": 1,
+  "description": "Final model weights matching the canonical per-seed test summaries.",
+  "folder_url": "https://drive.google.com/drive/folders/1ftI-olC0e49NJT_4xfmWPCOMqMfVNoHe?usp=sharing",
+  "archive": {
+    "name": "checkpoints.zip",
+    "url": "https://drive.google.com/file/d/1Gmf-f8FuH6rwTc2hG3OG6zULrs9iuy8R/view?usp=drivesdk",
+    "bytes": 790796330,
+    "sha256": "5962d7a76c66d657b38dcee1984aeb98c34cefe6881cde4d6648714dd333bea4",
+    "md5": "26ceab61ad60aa33a5688616d9dfbb9b"
+  },
+  "files": [
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 0,
+      "path": "checkpoints/final/FB15k-237/transe_seed0.pt",
+      "bytes": 11825253,
+      "sha256": "c93803bb672d344214cf4f7f6b1447489ef076e17ceb884cdbe0e9d74d3b5302"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 1,
+      "path": "checkpoints/final/FB15k-237/transe_seed1.pt",
+      "bytes": 11825253,
+      "sha256": "939d2f7c78d27a3de32d7bda7619d1473a5fee4dc3b6e26b19226050929787a2"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 2,
+      "path": "checkpoints/final/FB15k-237/transe_seed2.pt",
+      "bytes": 11825253,
+      "sha256": "061d1f23af61d902839ea8c680332c4d85c2ba292ce2513a3c6ee89995975733"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 3,
+      "path": "checkpoints/final/FB15k-237/transe_seed3.pt",
+      "bytes": 11825253,
+      "sha256": "7fb4e7cd0a58ec4a787bf5e2e978c4261429b96e430619c9fa59ccc6de420048"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "transe",
+      "seed": 4,
+      "path": "checkpoints/final/FB15k-237/transe_seed4.pt",
+      "bytes": 11825253,
+      "sha256": "cf7bc60eccdf760d038245a6355518c8bb6ba86f6de5ca61396c2e9d9e976a2b"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 0,
+      "path": "checkpoints/final/FB15k-237/distmult_seed0.pt",
+      "bytes": 5914101,
+      "sha256": "cf8ef60ac3476c79b6ced41395f2bb6149d7d4f4d9177a758daadd0d1451e739"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 1,
+      "path": "checkpoints/final/FB15k-237/distmult_seed1.pt",
+      "bytes": 5914101,
+      "sha256": "718971d62f84bf7a95574ce184e182b56d47f64ae47a6468e439966b99e67e1b"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 2,
+      "path": "checkpoints/final/FB15k-237/distmult_seed2.pt",
+      "bytes": 5914101,
+      "sha256": "1593d6469fb261ea5ea56cfa7a5c1dea5b588257e08baba248e1a375c17d23ab"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 3,
+      "path": "checkpoints/final/FB15k-237/distmult_seed3.pt",
+      "bytes": 5914101,
+      "sha256": "bd4eaa73010f204bf8a07db7ac44fee9afe0bd3f06dd6b9c696405ee8785196a"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 4,
+      "path": "checkpoints/final/FB15k-237/distmult_seed4.pt",
+      "bytes": 5914101,
+      "sha256": "96289e13a174c5f9265d51b934562c0ac77a45705dd27fc5bdf9a69b86a55958"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 0,
+      "path": "checkpoints/final/FB15k-237/complex_seed0.pt",
+      "bytes": 11825847,
+      "sha256": "d92d3d8de2cb14c12d55b868046ad45a9fd37099e11fb8b86dffa6d4c6dbf345"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 1,
+      "path": "checkpoints/final/FB15k-237/complex_seed1.pt",
+      "bytes": 11825847,
+      "sha256": "5b4bef179b558bc0d18eea731a5ea7723333197328a511bb6f2139c3615dc704"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 2,
+      "path": "checkpoints/final/FB15k-237/complex_seed2.pt",
+      "bytes": 11825847,
+      "sha256": "d668b264fc39513e4d8801f241d7ecd5b2038f601fe9083f39c481bda3f18339"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 3,
+      "path": "checkpoints/final/FB15k-237/complex_seed3.pt",
+      "bytes": 11825847,
+      "sha256": "bb68cd9bcb8922076b0a920224cfe0f1f7f1dc6c677a9921d8daedab6d3dcc25"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 4,
+      "path": "checkpoints/final/FB15k-237/complex_seed4.pt",
+      "bytes": 11825847,
+      "sha256": "6ae15716c8b9ba7a258ed8bbe9646d6bb2de94c64f6c9d6050649c242d30ab7a"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 0,
+      "path": "checkpoints/final/FB15k-237/rotate_seed0.pt",
+      "bytes": 23458281,
+      "sha256": "1e5ef20e5fd85157bfe9768ffcfa2612d83dbde1caedaacc760575c20e701349"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 1,
+      "path": "checkpoints/final/FB15k-237/rotate_seed1.pt",
+      "bytes": 23458281,
+      "sha256": "e0e80119575b5f2e0950e9f76b97d07b77d2ebad3bd44184a4eae87ec7e82690"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 2,
+      "path": "checkpoints/final/FB15k-237/rotate_seed2.pt",
+      "bytes": 23458281,
+      "sha256": "9f712798a21f52e914759ad5f7ab256b89675f894965aca010074fa191c64527"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 3,
+      "path": "checkpoints/final/FB15k-237/rotate_seed3.pt",
+      "bytes": 23458281,
+      "sha256": "760d7a740d1c8641dba5267ef2eddbd2c04270e2370282bcee3cb6ccc2e5abe3"
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "rotate",
+      "seed": 4,
+      "path": "checkpoints/final/FB15k-237/rotate_seed4.pt",
+      "bytes": 23458281,
+      "sha256": "37fcce2e98d378b19fa4db3be5fb313510e708c57e0191d3eda18b751cef5920"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "transe",
+      "seed": 0,
+      "path": "checkpoints/final/WN18RR/transe_seed0.pt",
+      "bytes": 32766053,
+      "sha256": "2095572bdd2bc77592f26ef3e41677460617b5a96001695cff540c1ed9c29ac3"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "transe",
+      "seed": 1,
+      "path": "checkpoints/final/WN18RR/transe_seed1.pt",
+      "bytes": 32766053,
+      "sha256": "82b4d38d7e89fc2ad67af2f1e392f73a6d3392276d2e27bed74e19da06c58ee7"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "transe",
+      "seed": 2,
+      "path": "checkpoints/final/WN18RR/transe_seed2.pt",
+      "bytes": 32766053,
+      "sha256": "20ba5d4a17e4810f165155d3e880c6f67a2ef59173c0adf157d6279b2f3df970"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "distmult",
+      "seed": 0,
+      "path": "checkpoints/final/WN18RR/distmult_seed0.pt",
+      "bytes": 32766069,
+      "sha256": "866cd95cf56060b55034abb53e0197efa57dd3ba8ed7dce5dc4a7de8ed4036a0"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "distmult",
+      "seed": 1,
+      "path": "checkpoints/final/WN18RR/distmult_seed1.pt",
+      "bytes": 32766069,
+      "sha256": "eec8be84547e0ddca25ff340e85420ba05bd370e2c1e273bd160863cc0cb7e92"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "distmult",
+      "seed": 2,
+      "path": "checkpoints/final/WN18RR/distmult_seed2.pt",
+      "bytes": 32766069,
+      "sha256": "51b8d57bda81d9c34adf5e3861d06cabd3e37649381f22f48613399e6fd31b51"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "complex",
+      "seed": 0,
+      "path": "checkpoints/final/WN18RR/complex_seed0.pt",
+      "bytes": 65529783,
+      "sha256": "5478ac09e779b02396cf8d9b5224b44265da36d6492619799d9009cdddf8adf7"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "complex",
+      "seed": 1,
+      "path": "checkpoints/final/WN18RR/complex_seed1.pt",
+      "bytes": 65529783,
+      "sha256": "5b4a48d510622fe82c4585b0c57e31b527eff5bdf359cf6b7c8b224f8e064c96"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "complex",
+      "seed": 2,
+      "path": "checkpoints/final/WN18RR/complex_seed2.pt",
+      "bytes": 65529783,
+      "sha256": "6c9f20d3c7ca6d68216467b68eab52ee2cbd0da2c2afd541e1cd3d1ee09b3821"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "rotate",
+      "seed": 0,
+      "path": "checkpoints/final/WN18RR/rotate_seed0.pt",
+      "bytes": 65520681,
+      "sha256": "b128ab309d01152f7163696fef96e5eca4052a7bf985150945cf6cdb089a35d1"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "rotate",
+      "seed": 1,
+      "path": "checkpoints/final/WN18RR/rotate_seed1.pt",
+      "bytes": 65520681,
+      "sha256": "db0729d5339fe91f677332ddc8f87e210ff0e62fa7e16e813ad02d80d0bed69d"
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "rotate",
+      "seed": 2,
+      "path": "checkpoints/final/WN18RR/rotate_seed2.pt",
+      "bytes": 65520681,
+      "sha256": "b221d127bde2041c4f04490443a22eec89203c617cb53c146a039223ac13ff95"
+    }
+  ]
+}

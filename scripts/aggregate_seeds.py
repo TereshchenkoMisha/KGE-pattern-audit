@@ -48,11 +48,12 @@ def default_models(dataset: str) -> list[str]:
 
 
 def aggregate_model(
-    model: str, seeds: list[int], split: str, dataset: str = "FB15k-237"
+    model: str, seeds: list[int], split: str, dataset: str = "FB15k-237",
+    results_dir: Path | None = None,
 ) -> pd.DataFrame:
     dataset = normalize_dataset_name(dataset)
     dataset_component = _dataset_component(dataset)
-    model_dir = RESULTS_DIR / dataset_component / model
+    model_dir = (RESULTS_DIR if results_dir is None else Path(results_dir)) / dataset_component / model
     frames = []
     for seed in seeds:
         path = model_dir / f"seed{seed}_{split}_relation_mrr.csv"

@@ -1,0 +1,10 @@
+-r requirements.txt
+
+# Optional plotting environment, verified on Python 3.12.
+matplotlib==3.11.2
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.68.0
+kiwisolver==1.5.1
+pillow==12.3.0
+packaging==26.4

@@ -1,0 +1,3 @@
+dataset,feature_relations,unique_train_triples,relations_train_ge_50,relations_with_test_queries,eligible_relations,excluded_relations,test_queries_all_relations,seeds_per_model
+FB15k-237,237,272115,236,224,223,14,40932,5
+WN18RR,11,86835,11,11,11,0,6268,3

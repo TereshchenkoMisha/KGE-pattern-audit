@@ -1,0 +1,15 @@
+{
+  "matplotlib_version": "3.11.2",
+  "input_sha256": {
+    "all_seed_test_results.csv": "5cbe01e2e98179ccc47b059af2fe06886e3fdfea8f2a935fe217f88c790dd760",
+    "wn18rr_loo_metrics.csv": "9f130da243f599c8c96a2225a6bf6b86cc2987e96fda56bdf8c90609bf3a8c6d",
+    "fb15k237_main_results.csv": "72bcded1d41cca202573401aec46ff3e736b9afb65f5e06d90c03b2bd1ee3145",
+    "fb15k237_ablations.csv": "1a0e93407a64dd964a5971e5c2c759281cb23bc374c412334bcd92f1291dc3d0",
+    "data_coverage.csv": "cf392df673aebf54deca68d5a495e39c132961a21b19c848f02a301c443c6dec",
+    "fb15k237_oof_predictions.csv": "0144d8574de0eb885cb2129567433d3bae7244b1580896a87f616bda01fc0539",
+    "wn18rr_relation_summary.csv": "2e50a0837f7600eb33059cf7729774e47815d77ad0dfc9cbeb615b1f406f4c4a",
+    "exclusions.csv": "cc1131faffc6807ed47edcc96f707f1061c83ca49be4f48ccdf60db968a0cc40"
+  },
+  "source_commit": "aadbc9b1c314d8fdb3323f73ca32e4cedd5ddfc6",
+  "data_note": "Analysis recomputed from canonical per-seed test outputs; archived means excluded."
+}

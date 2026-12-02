@@ -10,7 +10,24 @@ This project measures four training-only relation features and tests whether the
 - Per-relation feature tables and support audits: `results/features/`.
 - Final-run inventory: `results/final_run_audit.json`.
 
-The audit in this checkout reports 32 valid test tables and 0 complete runs because the 32 final `.pt` checkpoint files are absent. Configuration JSON, logs, validation tables, and test tables are present. The audit checks required artifact presence and test-table validity.
+All 32 final weight files are published separately in the [Google Drive weights folder](https://drive.google.com/drive/folders/1ftI-olC0e49NJT_4xfmWPCOMqMfVNoHe?usp=sharing). Binary weights are excluded from Git; configuration JSON, logs, validation tables, and test tables are versioned. The committed inventory reflects a checkout without downloaded weights. Follow the restoration steps below to check local completeness.
+
+## Download and Verify Final Weights
+
+Download [checkpoints.zip](https://drive.google.com/file/d/1Gmf-f8FuH6rwTc2hG3OG6zULrs9iuy8R/view?usp=drivesdk) into the repository root. The archive contains 20 FB15k-237 weights (four models, seeds 0–4) and 12 WN18RR weights (four models, seeds 0–2). Its size is 790,796,330 bytes and its SHA-256 is:
+
+```text
+5962d7a76c66d657b38dcee1984aeb98c34cefe6881cde4d6648714dd333bea4
+```
+
+Verify the archive and restore the weights:
+
+```bash
+python -m scripts.verify_checkpoint_archive --archive checkpoints.zip --extract
+python -m scripts.check_final_runs --output results/final_run_audit.json
+```
+
+The first command checks the archive and all 32 weight hashes against [the manifest](checkpoints/final/manifest.json), then restores only `.pt` files to `checkpoints/final/<dataset>/`. Matching existing files are retained; different existing weights cause an error before extraction. It can verify the archive without extraction by omitting `--extract`. The full local inventory should report `Complete: 32/32; valid test tables: 32/32`. This inventory checks artifact presence and recorded checksums; it does not rerun model evaluation.
 
 ## Environment and Data
 
@@ -19,6 +36,8 @@ Use Python 3.12 and install the pinned dependencies from the repository root:
 ```bash
 python -m pip install -r requirements.txt
 ```
+
+If the active environment has no `pip`, use the standalone `uv` command instead: `uv pip install -r requirements.txt`.
 
 Load the standard PyG FB15k-237 splits (the first run downloads and processes the dataset):
 
@@ -46,7 +65,7 @@ python -m scripts.run_final_kge --model transe --dataset WN18RR
 python -m scripts.run_final_kge --model transe --dataset WN18RR --execute
 ```
 
-Replace the model or dataset to select another run group. Final-run outputs use `checkpoints/final/<dataset>/`, `logs/final/<dataset>/`, and `results/kge/`. The matching `.pt` checkpoints are not present in this checkout. See the run inventory at `results/final_run_audit.json`.
+Replace the model or dataset to select another run group. Final-run outputs use `checkpoints/final/<dataset>/`, `logs/final/<dataset>/`, and `results/kge/`. Download the matching `.pt` weights using the steps above to evaluate saved models without retraining. See the run inventory at `results/final_run_audit.json`.
 
 ## Rebuild Issues 20–23
 
@@ -74,11 +93,37 @@ python -m scripts.compare_ridge --features results/features/WN18RR/relation_feat
 
 Replace `transe` with each of the other three model names. The combined per-relation feature and MRR table is `results/wn18rr_descriptive/relation_summary.csv`.
 
+## Build Issue 24 Tables and Figures
+
+From an activated Python 3.12 environment:
+
+```bash
+python -m pip install -r requirements-figures.txt
+python -m scripts.build_report_assets
+```
+
+Use `uv pip install -r requirements-figures.txt` if using standalone uv. This builds eight CSV tables in `results/tables/` and three figures in `results/figures/`, each as a 300-dpi PNG and an SVG:
+
+- `fb15k237_mae_and_improvement`: baseline/pattern MAE and paired bootstrap intervals.
+- `fb15k237_oof_predictions`: observed versus held-out predicted MRR for all four models.
+- `fb15k237_ablations`: MAE change after removing each structural feature.
+
+Tables include coverage/exclusions, MAE, R², weighted sensitivity metrics, confidence intervals, ablations, all per-seed test results, and the 44-row WN18RR descriptive summary. Figure captions are in [reports/figure_captions.md](reports/figure_captions.md). TransE/RotatE exploratory status and WN18RR descriptive status are preserved. Manifests record source revision and CSV hashes.
+
+The exporter rejects stale seed means, OOF targets, features, query counts, folds, MAE, and bootstrap intervals. To rebuild seed aggregation and all eight Ridge analyses before export, run:
+
+```bash
+python -m scripts.build_report_assets --refresh-analysis
+```
+
+This refits Ridge and its ablations; it does not train KGE models. To produce only CSV tables without Matplotlib, use `python -m scripts.build_report_assets --tables-only`. To validate inputs without writing outputs, use `python -m scripts.export_report_tables --check`.
+
 ## Documentation and Checks
 
 - [Original project proposal](Proposal.pdf). The executed seed counts and protocol deviations are recorded in [protocol.md](protocol.md).
 - [Study protocol](protocol.md)
 - [Final analysis](reports/final_analysis.md)
+- [Weight release and reproducibility check](reports/reproducibility_check.md)
 - [Midway check](reports/midway_check.md)
 - [Feature audit](reports/feature_audit.md)
 
