@@ -12,6 +12,16 @@ This project measures four training-only relation features and tests whether the
 
 All 32 final weight files are published separately in the [Google Drive weights folder](https://drive.google.com/drive/folders/1ftI-olC0e49NJT_4xfmWPCOMqMfVNoHe?usp=sharing). Binary weights are excluded from Git; configuration JSON, logs, validation tables, and test tables are versioned. The committed inventory reflects a checkout without downloaded weights. Follow the restoration steps below to check local completeness.
 
+Choose the reproduction path for your goal. Run commands from the repository root in an activated Python 3.12 environment.
+
+| Goal | Required inputs | Instructions |
+|---|---|---|
+| Reproduce the main tables, Ridge analysis, and figures | Versioned feature and per-seed result CSVs; plotting dependencies | [Build tables and figures](#build-issue-24-tables-and-figures); use `--refresh-analysis` to refit Ridge |
+| Recompute KGE test MRR from saved models | Published weights and standard dataset splits | [Download weights](#download-and-verify-final-weights), then [evaluate them](#evaluate-published-kge-weights) |
+| Train KGE models again | Standard dataset splits and selected configurations | [Train from scratch](#train-kge-models-from-scratch), using a separate output directory |
+
+The first path reproduces the key analysis tables without KGE training, dataset downloads, or checkpoint downloads. The second reruns evaluation, and the third reruns training and evaluation.
+
 ## Download and Verify Final Weights
 
 Download [checkpoints.zip](https://drive.google.com/file/d/1Gmf-f8FuH6rwTc2hG3OG6zULrs9iuy8R/view?usp=drivesdk) into the repository root. The archive contains 20 FB15k-237 weights (four models, seeds 0–4) and 12 WN18RR weights (four models, seeds 0–2). Its size is 790,796,330 bytes and its SHA-256 is:
@@ -56,16 +66,37 @@ python -m scripts.extract_features --dataset WN18RR
 
 Each command writes relation features, support counts, below-threshold relations, best composition bodies, and a composition audit under `results/features/<dataset>/`. Definitions and thresholds are specified in [protocol.md](protocol.md); measured coverage and support results are in [reports/feature_audit.md](reports/feature_audit.md).
 
-## Train and Evaluate KGE Models
+## Evaluate Published KGE Weights
 
-Model settings are in `configs/kge/`; trial budgets are in `configs/tuning.yaml`. The final-run commands support FB15k-237 seeds 0–4 and WN18RR seeds 0–2. For example, preview and execute a WN18RR TransE run with:
+After restoring the published weights and installing `requirements.txt`, recompute test MRR for one saved model:
 
 ```bash
-python -m scripts.run_final_kge --model transe --dataset WN18RR
-python -m scripts.run_final_kge --model transe --dataset WN18RR --execute
+python -m scripts.evaluate_kge \
+  --model distmult --dataset FB15k-237 --seed 0 --split test \
+  --checkpoint checkpoints/final/FB15k-237/distmult_seed0.pt \
+  --output-root /tmp/kge-evaluation-check
 ```
 
-Replace the model or dataset to select another run group. Final-run outputs use `checkpoints/final/<dataset>/`, `logs/final/<dataset>/`, and `results/kge/`. Download the matching `.pt` weights using the steps above to evaluate saved models without retraining. See the run inventory at `results/final_run_audit.json`.
+This loads the saved model and the standard splits, downloading the dataset if necessary. It writes `seed0_test_relation_mrr.csv` and `seed0_test_summary.json` under `/tmp/kge-evaluation-check/results/kge/distmult/`. Compare these with the matching files under `results/kge/distmult/`; the eight-decimal relation CSVs may differ by about `1e-8` across execution environments. The separate output directory preserves the published tables.
+
+Replace the dataset, model, seed, and checkpoint path together to evaluate another saved run. WN18RR result paths include an additional `WN18RR/` component. `scripts.check_final_runs` checks inventory and consistency; it does not perform this evaluation.
+
+## Train KGE Models from Scratch
+
+Model settings are in `configs/kge/`; trial budgets are in `configs/tuning.yaml`. The final-run defaults are FB15k-237 seeds 0–4 and WN18RR seeds 0–2. For example, preview a new WN18RR TransE run with seed 0, then execute it:
+
+```bash
+python -m scripts.run_final_kge \
+  --model transe --dataset WN18RR --seeds 0 \
+  --output-root /tmp/kge-reproduction
+python -m scripts.run_final_kge \
+  --model transe --dataset WN18RR --seeds 0 \
+  --output-root /tmp/kge-reproduction --execute
+```
+
+The preview prints commands; `--execute` performs training and evaluation. Use an empty output directory for a new experiment. Outputs use its `checkpoints/final/<dataset>/`, `logs/final/<dataset>/`, and `results/kge/` subdirectories. Omit `--seeds 0` to run the full seed group for the chosen dataset and model. All examples use the selected configurations.
+
+Completed runs in the chosen output directory are skipped. The repository already contains published test tables: with the default output root, missing checkpoints cause an error to protect these outcomes; restored matching checkpoints make complete runs skip. Use the separate output directory above to train again. Repeating KGE training is optional when reproducing the key analysis tables from the saved results.
 
 ## Rebuild Issues 20–23
 
@@ -95,7 +126,7 @@ Replace `transe` with each of the other three model names. The combined per-rela
 
 ## Build Issue 24 Tables and Figures
 
-From an activated Python 3.12 environment:
+This path uses the feature and per-seed test-result CSVs already in Git. From an activated Python 3.12 environment:
 
 ```bash
 python -m pip install -r requirements-figures.txt
@@ -136,4 +167,4 @@ python -m scripts.freeze_folds --check
 python -m scripts.check_final_runs --allow-missing --output results/final_run_audit.json
 ```
 
-The CI workflow is defined in `.github/workflows/ci.yml`.
+The CI workflow is defined in `.github/workflows/ci.yml`. It installs the plotting dependencies, runs the test suite and Ridge checks, verifies the frozen folds and final input tables, builds the report tables and figures in temporary directories, and checks the new-training command in preview mode. Full KGE training and published-weight downloads remain separate reproduction paths.

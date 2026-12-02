@@ -28,9 +28,13 @@ before the fold map and complete analysis settings were frozen.
 
 **Checkpoint availability:** the current repository contains the per-seed
 configuration JSON, logs, validation tables, test tables, and summaries for all
-32 configured runs. It does not contain final `.pt` checkpoint files. The audit
-in `results/final_run_audit.json` reports 32 valid test tables and 0 complete
-runs, with the checkpoint listed as missing for each run.
+32 configured runs. Binary `.pt` files are distributed in the
+[published weights folder](https://drive.google.com/drive/folders/1ftI-olC0e49NJT_4xfmWPCOMqMfVNoHe?usp=sharing),
+with archive and per-file hashes in `checkpoints/final/manifest.json`.
+The committed `results/final_run_audit.json` describes a checkout before weight
+restoration: 32 valid test tables and 0 complete runs. Restoring the matching
+weights and rerunning the audit gives 32 complete runs; commands and separate
+evaluation/training paths are in `README.md`.
 
 ## Filtered Ranking Convention
 

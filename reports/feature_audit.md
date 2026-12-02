@@ -24,9 +24,27 @@ The audit records a reconstructed saved best body for each dataset. FB15k-237 re
 
 ## Data Verification
 
-The five WN18RR feature CSVs were regenerated from the standard PyG training split and matched the saved tables. The verification joins training pairs independently of the composition adjacency/join helpers; its result and runtime are recorded in `results/features/WN18RR/composition_audit.json`.
+On 2026-12-02 both datasets were regenerated in a clean clone of `main` at
+`2344b212d25308e0a16065cc69f9ae6f9750cd94`. Cached standard raw train/validation/test
+files were copied into the clone, and the PyG processed data was rebuilt there.
+Features used only the training split. This check supersedes the earlier
+incomplete FB15k-237 extraction, whose download had stalled; a new raw-data
+download was not part of this verification.
 
-The existing FB15k-237 feature tables are present and are used by the frozen Ridge analysis. A full fresh FB15k-237 feature extraction was not completed in the recorded audit because the raw training-data download stalled. The saved FB15k-237 feature tables were not replaced by a partial extraction.
+For each dataset, all five checked CSVs matched the published tables with
+absolute tolerance `1e-12`: `relation_features_base.csv`, `relation_features.csv`,
+`relation_support.csv`, `relations_below_50.csv`, and `best_composition_bodies.csv`.
+Independent reconstruction of a saved composition body also passed for both
+datasets. In this repeat the composition calculations took 4.192 seconds for
+FB15k-237 and 0.266 seconds for WN18RR. The earlier recorded timings in the table
+above remain the timings of the published audits; runtime is environment-dependent.
+
+The regenerated feature tables were then used to rebuild seed aggregation and
+all eight Ridge analyses. The eight exported result tables matched the published
+values within `1e-10`, excluding recorded runtimes. See
+[reproducibility_check.md](reproducibility_check.md) for the environment and
+analysis checks. The historical FB15k-237 feature snapshot and frozen fold map
+were retained.
 
 ## Commands
 
