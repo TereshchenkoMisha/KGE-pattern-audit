@@ -81,7 +81,6 @@ Replace `transe` with each of the other three model names. The combined per-rela
 - [Final analysis](reports/final_analysis.md)
 - [Midway check](reports/midway_check.md)
 - [Feature audit](reports/feature_audit.md)
-- [Issues 12–17 implementation record](reports/issues_12_17.md)
 
 Run the test suite and the clean-checkout checks from the repository root:
 
