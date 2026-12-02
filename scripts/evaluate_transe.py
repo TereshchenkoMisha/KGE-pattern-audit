@@ -9,81 +9,17 @@ import yaml
 
 from src.dataset.loader_fb15k_237 import load_fb15k_237
 from src.models.transe import TransE
+from scripts.evaluate_kge import FilteredEvaluator as CommonFilteredEvaluator
 
 
-class FilteredEvaluator:
+class FilteredEvaluator(CommonFilteredEvaluator):
+    """Keep the pilot API while using the shared, numerically consistent ranks."""
+
     def __init__(self, model, all_true_triples, num_entities):
-        self.model = model
-        self.num_entities = num_entities
+        super().__init__(model, all_true_triples, num_entities)
 
-        self.true_tails = defaultdict(set)
-        self.true_heads = defaultdict(set)
-
-        for h, r, t in all_true_triples.tolist():
-            # Keep answer sets for efficient head- and tail-query filtering.
-            self.true_tails[(h, r)].add(t)
-            self.true_heads[(r, t)].add(h)
-
-    @torch.no_grad()
     def evaluate_batch(self, triples, prediction, candidate_batch_size=1024):
-        """
-        Evaluate a batch of triples for head or tail prediction.
-        Returns one filtered rank per input triple.
-        """
-        device = next(self.model.parameters()).device
-        batch_size = len(triples)
-
-        target_triples = torch.tensor(
-            triples, dtype=torch.long, device=device
-        )
-
-        target_scores = self.model.score_triples(target_triples)
-
-        ranks = torch.zeros(batch_size, dtype=torch.long, device=device)
-
-        for start in range(0, self.num_entities, candidate_batch_size):
-            end = min(start + candidate_batch_size, self.num_entities)
-
-            candidates = torch.arange(start, end, device=device)
-            num_candidates = len(candidates)
-
-            heads = target_triples[:, 0:1].expand(-1, num_candidates)
-            relations = target_triples[:, 1:2].expand(-1, num_candidates)
-            tails = target_triples[:, 2:3].expand(-1, num_candidates)
-
-            if prediction == "tail":
-                tails = candidates.unsqueeze(0).expand(batch_size, -1)
-            elif prediction == "head":
-                heads = candidates.unsqueeze(0).expand(batch_size, -1)
-            else:
-                raise ValueError("prediction must be 'head' or 'tail'")
-
-            candidate_triples = torch.stack(
-                (heads, relations, tails), dim=2
-            ).reshape(-1, 3)
-
-            scores = self.model.score_triples(candidate_triples)
-            scores = scores.reshape(batch_size, num_candidates)
-
-            # Remove other known correct answers while preserving the query target.
-            for i, (h, r, t) in enumerate(triples):
-                if prediction == "tail":
-                    known_answers = self.true_tails[(h, r)]
-                    target = t
-                else:
-                    known_answers = self.true_heads[(r, t)]
-                    target = h
-
-                for answer in known_answers:
-                    if answer != target and start <= answer < end:
-                        scores[i, answer - start] = -float("inf")
-
-            # Optimistic tie handling
-            ranks += (
-                scores > target_scores.unsqueeze(1)
-            ).sum(dim=1)
-
-        return (ranks + 1).cpu().tolist()
+        return self.ranks(triples, prediction, candidate_batch_size)
 
 
 def main():
@@ -106,7 +42,7 @@ def main():
     # Validation filtering masks other true answers known from train and validation.
     all_true = torch.cat([train, val], dim=0)
 
-    
+
     all_triples = torch.cat(list(splits.values()), dim=0)
 
     num_entities = int(

@@ -11,6 +11,7 @@ Usage (from the repository root):
 
 import argparse
 import csv
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -18,7 +19,7 @@ from pathlib import Path
 import torch
 
 from scripts.train_kge import get_device, load_graph, run_paths
-from src.dataset.loader import DATASET_NAMES, normalize_dataset_name
+from src.dataset.loader import DATASET_NAMES, normalize_dataset_name, portable_path
 from src.models.kge import MODEL_NAMES, build_model
 
 FILTER_SPLITS = {"val": ("train", "val"), "test": ("train", "val", "test")}
@@ -69,9 +70,10 @@ class FilteredEvaluator:
             cols.extend(known)
         if rows:
             scores[torch.tensor(rows, device=device), torch.tensor(cols, device=device)] = -float("inf")
+        scores.scatter_(1, targets.unsqueeze(1), target_scores)
 
         # Optimistic tie handling (as in the pilot): only strictly higher scores outrank.
-        # The target itself was masked above, so it never counts against itself.
+        # The restored target has exactly target_scores and cannot outrank itself.
         return ((scores > target_scores).sum(dim=1) + 1).cpu().tolist()
 
 
@@ -129,9 +131,30 @@ def write_relation_mrr(
             ])
 
 
-def load_checkpoint(path: Path, device: torch.device):
-    checkpoint = torch.load(path, map_location=device)
+def read_checkpoint(path: Path, device: torch.device) -> dict:
+    # Older training scripts stored this str subclass in package metadata.
+    # Keep weights-only loading; allow only this known PyTorch string type.
+    with torch.serialization.safe_globals([torch.torch_version.TorchVersion]):
+        return torch.load(path, map_location=device, weights_only=True)
+
+
+def load_checkpoint(
+    path: Path, device: torch.device, *, expected_model: str | None = None,
+    expected_seed: int | None = None, expected_dataset: str | None = None,
+):
+    checkpoint = read_checkpoint(path, device)
     config = checkpoint["config"]
+    if "model" not in config:
+        raise ValueError("This is a legacy pilot checkpoint, not a final KGE run")
+    config["dataset_dir"] = portable_path(config["dataset_dir"]).as_posix()
+    dataset = normalize_dataset_name(config.get("dataset"), config["dataset_dir"])
+    for label, actual, expected in (
+        ("model", config["model"], expected_model),
+        ("seed", checkpoint["seed"], expected_seed),
+        ("dataset", dataset, expected_dataset),
+    ):
+        if expected is not None and actual != expected:
+            raise ValueError(f"Checkpoint {label} is {actual!r}, requested {expected!r}")
     model = build_model(config, checkpoint["num_entities"], checkpoint["num_relations"]).to(device)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
@@ -144,12 +167,15 @@ def main():
     parser.add_argument("--dataset", choices=DATASET_NAMES, default="FB15k-237")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--split", choices=("val", "test"), required=True)
+    parser.add_argument("--output-root", type=Path, default=Path("."))
+    parser.add_argument("--checkpoint", type=Path, help="Explicit path to a recovered final checkpoint")
     args = parser.parse_args()
 
     device = get_device()
-    model, config = load_checkpoint(
-        run_paths(args.model, args.seed, args.dataset)["checkpoint"], device
-    )
+    paths = run_paths(args.model, args.seed, args.dataset, args.output_root)
+    checkpoint_path = args.checkpoint or paths["checkpoint"]
+    model, config = load_checkpoint(checkpoint_path, device, expected_model=args.model,
+                                    expected_seed=args.seed, expected_dataset=args.dataset)
     dataset_name = normalize_dataset_name(config.get("dataset", args.dataset), config["dataset_dir"])
     if dataset_name != args.dataset:
         raise ValueError(f"Checkpoint is for {dataset_name}, not requested dataset {args.dataset}")
@@ -161,8 +187,7 @@ def main():
     if abs(weighted_relation_mrr - global_summary["mrr"]) > 1e-12:
         raise AssertionError("Query-count-weighted relation MRR must equal global MRR")
 
-    dataset_component = Path() if dataset_name == "FB15k-237" else Path(dataset_name)
-    out_dir = Path("results") / "kge" / dataset_component / args.model
+    out_dir = paths["results"]
     csv_path = out_dir / f"seed{args.seed}_{args.split}_relation_mrr.csv"
     write_relation_mrr(relation_rr, csv_path, dataset_name, args.model, args.seed)
 
@@ -178,6 +203,8 @@ def main():
         "query_weighted_relation_mrr": weighted_relation_mrr,
         "weighted_mrr_abs_difference": abs(weighted_relation_mrr - global_summary["mrr"]),
         "config": config,
+        "checkpoint": checkpoint_path.as_posix(),
+        "checkpoint_sha256": hashlib.sha256(checkpoint_path.read_bytes()).hexdigest(),
     }
     json_path = out_dir / f"seed{args.seed}_{args.split}_summary.json"
     json_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")

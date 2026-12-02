@@ -15,6 +15,7 @@ import csv
 import itertools
 import json
 import random
+import math
 from pathlib import Path
 
 import yaml
@@ -37,7 +38,21 @@ def read_finished(path: Path) -> dict[int, dict]:
     if not path.exists():
         return {}
     with path.open(encoding="utf-8", newline="") as file:
-        return {int(row["trial"]): row for row in csv.DictReader(file)}
+        rows = list(csv.DictReader(file))
+    finished = {int(row["trial"]): row for row in rows}
+    if len(finished) != len(rows):
+        raise ValueError(f"{path}: duplicate trial IDs")
+    return finished
+
+
+def validate_finished(finished: dict[int, dict], trials: list[dict]) -> None:
+    """Never select extra trials left behind by a previous, larger budget."""
+    for index, row in finished.items():
+        if index < 0 or index >= len(trials) or json.loads(row["params"]) != trials[index]:
+            raise ValueError("Saved trials do not match the current tuning budget")
+        score = float(row["val_mrr"])
+        if not math.isfinite(score) or not 0 <= score <= 1:
+            raise ValueError(f"Invalid validation MRR in trial {index}")
 
 
 def main():
@@ -51,7 +66,7 @@ def main():
     tuning = load_config(args.tuning_config)
     base_config = load_config(Path("configs/kge") / f"{args.model}.yaml")
     base_config["dataset"] = dataset_name
-    base_config["dataset_dir"] = str(Path("data") / dataset_name)
+    base_config["dataset_dir"] = (Path("data") / dataset_name).as_posix()
     dataset_tuning = tuning.get("dataset_overrides", {}).get(dataset_name, {})
     trials_per_model = dataset_tuning.get("trials_per_model", tuning["trials_per_model"])
     trials = sample_trials(tuning["grids"][args.model], trials_per_model, tuning["sampling_seed"])
@@ -63,9 +78,17 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     trials_path = out_dir / "trials.csv"
     finished = read_finished(trials_path)
+    validate_finished(finished, trials)
+    budget = {"base_config": base_config, "trials": trials, "tuning_seed": seed,
+              "sampling_seed": tuning["sampling_seed"], "selection_metric": "global_filtered_validation_mrr"}
+    budget_path = out_dir / "budget.json"
+    if budget_path.exists() and json.loads(budget_path.read_text(encoding="utf-8")) != budget:
+        raise ValueError("Saved tuning settings differ from this run; use a separate results directory")
+    budget_path.write_text(json.dumps(budget, indent=2) + "\n", encoding="utf-8")
     fields = ["trial", "params", "val_mrr", "val_hits@10", "n_queries"]
 
-    splits, num_entities, _ = load_graph(base_config["dataset_dir"], dataset_name)
+    if len(finished) < len(trials):
+        splits, num_entities, _ = load_graph(base_config["dataset_dir"], dataset_name)
 
     for index, params in enumerate(trials):
         if index in finished:
@@ -95,7 +118,7 @@ def main():
             })
 
     finished = read_finished(trials_path)
-    best = max(finished.values(), key=lambda row: float(row["val_mrr"]))
+    best = max((finished[i] for i in range(len(trials))), key=lambda row: float(row["val_mrr"]))
     selected = {**base_config, **json.loads(best["params"])}
 
     selected_dir = Path("configs/kge") / dataset_component

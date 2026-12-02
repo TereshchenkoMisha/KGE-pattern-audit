@@ -23,9 +23,25 @@
     "passed": true
   },
   "outputs": {
-    "features": "results\\features\\WN18RR\\relation_features.csv",
-    "support": "results\\features\\WN18RR\\relation_support.csv",
-    "relations_below_50": "results\\features\\WN18RR\\relations_below_50.csv",
-    "best_composition_bodies": "results\\features\\WN18RR\\best_composition_bodies.csv"
+    "features": "results/features/WN18RR/relation_features.csv",
+    "support": "results/features/WN18RR/relation_support.csv",
+    "relations_below_50": "results/features/WN18RR/relations_below_50.csv",
+    "best_composition_bodies": "results/features/WN18RR/best_composition_bodies.csv"
+  },
+  "independent_verification": {
+    "date": "2026-12-02",
+    "method": "independent_join_of_train_pairs",
+    "all_five_csv_tables_match": true,
+    "composition_seconds": 0.371,
+    "best_body_check": {
+      "relation_id": 0,
+      "body_p": 0,
+      "body_q": 0,
+      "distinct_pair_support": 1841,
+      "matched_target_pairs": 205,
+      "confidence": 0.11135252580119501,
+      "passed": true,
+      "method": "independent_join_of_train_pairs"
+    }
   }
 }

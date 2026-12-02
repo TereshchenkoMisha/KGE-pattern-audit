@@ -23,9 +23,9 @@
     "passed": true
   },
   "outputs": {
-    "features": "results\\features\\FB15k-237\\relation_features.csv",
-    "support": "results\\features\\FB15k-237\\relation_support.csv",
-    "relations_below_50": "results\\features\\FB15k-237\\relations_below_50.csv",
-    "best_composition_bodies": "results\\features\\FB15k-237\\best_composition_bodies.csv"
+    "features": "results/features/FB15k-237/relation_features.csv",
+    "support": "results/features/FB15k-237/relation_support.csv",
+    "relations_below_50": "results/features/FB15k-237/relations_below_50.csv",
+    "best_composition_bodies": "results/features/FB15k-237/best_composition_bodies.csv"
   }
 }

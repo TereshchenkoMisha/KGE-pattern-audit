@@ -11,6 +11,23 @@ import numpy as np
 import pandas as pd
 
 
+def text_sha256(path: Path) -> str:
+    """Hash UTF-8 text with LF endings, independent of Git checkout platform."""
+    return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+
+
+def validate_frozen_folds(features_path: Path, assignment_path: Path) -> pd.DataFrame:
+    metadata = json.loads(assignment_path.with_suffix(".json").read_text(encoding="utf-8"))
+    expected = metadata["feature_table_sha256"]
+    if metadata.get("hash_normalization") != "utf8_lf":
+        raise ValueError("Fold metadata needs a documented UTF-8/LF hash migration")
+    if text_sha256(features_path) != expected:
+        raise ValueError("Feature snapshot differs from the frozen fold source")
+    if text_sha256(assignment_path) != metadata["fold_assignment_sha256"]:
+        raise ValueError("Frozen fold assignment has changed")
+    return pd.read_csv(assignment_path)
+
+
 def freeze_folds(features_path: Path, output_path: Path, seed: int = 0) -> pd.DataFrame:
     features = pd.read_csv(features_path)
     required = {"relation_id", "train_count"}
@@ -32,15 +49,17 @@ def freeze_folds(features_path: Path, output_path: Path, seed: int = 0) -> pd.Da
     assignment.to_csv(output_path, index=False)
 
     metadata = {
-        "feature_table": str(features_path),
-        "feature_table_sha256": hashlib.sha256(features_path.read_bytes()).hexdigest(),
+        "feature_table": features_path.as_posix(),
+        "feature_table_sha256": text_sha256(features_path),
+        "hash_normalization": "utf8_lf",
         "n_feature_relations": int(len(features)),
         "n_fold_relations": int(len(assignment)),
         "minimum_unique_train_triples": 50,
         "folds": 5,
         "seed": seed,
         "assignment": "sort relation_id, shuffle with NumPy RandomState(seed), assign round-robin",
-        "fold_assignment": str(output_path),
+        "fold_assignment": output_path.as_posix(),
+        "fold_assignment_sha256": text_sha256(output_path),
     }
     output_path.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     return assignment
@@ -59,9 +78,15 @@ def main() -> None:
         default=Path("results/fb15k237_confirmatory/fold_assignment.csv"),
     )
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--check", action="store_true", help="Verify the saved freeze without rewriting it")
     args = parser.parse_args()
-    assignment = freeze_folds(args.features, args.output, args.seed)
-    print(f"Frozen {len(assignment)} relation folds in {args.output}")
+    if args.check:
+        assignment = validate_frozen_folds(args.features, args.output)
+    else:
+        if args.output.exists():
+            parser.error("Fold assignment already exists; use --check to verify the historical freeze")
+        assignment = freeze_folds(args.features, args.output, args.seed)
+    print(f"{'Verified' if args.check else 'Frozen'} {len(assignment)} relation folds in {args.output}")
     print(assignment.groupby("fold").size().to_dict())
 
 

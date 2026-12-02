@@ -1,0 +1,12 @@
+dataset,model,seed,relation_id,mrr,n_queries
+WN18RR,distmult,1,0,0.55018463,82
+WN18RR,distmult,1,1,0.93634793,2156
+WN18RR,distmult,1,2,0.13327488,308
+WN18RR,distmult,1,3,0.07889234,2348
+WN18RR,distmult,1,4,0.22410672,214
+WN18RR,distmult,1,5,0.08381564,546
+WN18RR,distmult,1,6,0.02741265,68
+WN18RR,distmult,1,7,0.13915753,44
+WN18RR,distmult,1,8,1.00000000,6
+WN18RR,distmult,1,9,0.15661994,210
+WN18RR,distmult,1,10,0.92516952,86

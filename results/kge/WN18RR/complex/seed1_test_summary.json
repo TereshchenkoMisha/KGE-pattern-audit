@@ -1,0 +1,34 @@
+{
+  "dataset": "WN18RR",
+  "model": "complex",
+  "seed": 1,
+  "split": "test",
+  "filter_splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "n_triples": 3134,
+  "n_relations": 11,
+  "mrr": 0.44589887861230515,
+  "hits@1": 0.4187938736439056,
+  "hits@3": 0.45851946394384174,
+  "hits@10": 0.49968091895341415,
+  "n_queries": 6268,
+  "query_weighted_relation_mrr": 0.44589887861230515,
+  "weighted_mrr_abs_difference": 0.0,
+  "config": {
+    "model": "complex",
+    "dataset_dir": "data/WN18RR",
+    "loss": "logistic",
+    "embedding_dim": 200,
+    "learning_rate": 0.0005,
+    "num_negatives": 50,
+    "l2_reg": 0.01,
+    "epochs": 100,
+    "batch_size": 1024,
+    "dataset": "WN18RR"
+  },
+  "checkpoint": "checkpoints/final/WN18RR/complex_seed1.pt",
+  "checkpoint_sha256": "5b4a48d510622fe82c4585b0c57e31b527eff5bdf359cf6b7c8b224f8e064c96"
+}

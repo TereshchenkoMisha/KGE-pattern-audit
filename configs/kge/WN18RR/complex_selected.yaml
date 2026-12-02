@@ -1,6 +1,6 @@
 # Selected by scripts/tune_kge.py: trial 1 of 3, validation MRR 0.43719 (dataset WN18RR, tuning seed 0).
 model: complex
-dataset_dir: data\WN18RR
+dataset_dir: data/WN18RR
 loss: logistic
 embedding_dim: 200
 learning_rate: 0.0005

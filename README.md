@@ -4,7 +4,8 @@ This project tests whether training-only relation patterns predict per-relation 
 
 ## Environment and data
 
-From the repository root, install the dependencies:
+Use Python 3.12 and install the pinned, tested dependencies from the repository root.
+Historical runs retain the package versions recorded in their own logs:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -47,7 +48,9 @@ Evaluate filtered validation MRR by relation using the saved checkpoint:
 python -m scripts.evaluate_transe
 ```
 
-This writes `relation_mrr_val.csv` in the project root.
+This writes `relation_mrr_val.csv` in the project root. The pilot retains
+`checkpoints/transe_seed0.pt`; final runs use `checkpoints/final/<dataset>/`
+and cannot overwrite this pilot checkpoint. Both evaluators use the same ranking code.
 
 ## Ridge comparison on held-out relations
 
@@ -62,12 +65,16 @@ python -m scripts.compare_ridge --synthetic
 Run the FB15k-237 validation pilot after extracting the feature and TransE MRR tables:
 
 ```bash
-python -m scripts.compare_ridge --features data/FB15k-237/relation_features.csv --mrr relation_mrr_val.csv
+python -m scripts.compare_ridge --features results/features/FB15k-237/relation_features.csv --mrr relation_mrr_val.csv --output-dir results/pilot_recomputed
 ```
 
-The script accepts the feature column names `one_to_n` or `tails_per_head` and MRR columns `filtered_mrr` or `mrr`, `validation_queries` or `n_queries`. It checks for unique relation IDs before the one-to-one join. Ridge eligibility requires at least 50 unique training triples and one or more validation queries. Outputs under `results/fb15k237_val_ridge/` include a snapshot of the feature table used, eligibility counts, exclusion reasons, the fold-to-relation mapping, per-relation true MRR and both predictions, and unweighted and query-count-weighted MAE. The latter is a sensitivity analysis because relation MRR estimates have different query counts.
+The script accepts the feature column names `one_to_n` or `tails_per_head` and MRR columns `filtered_mrr` or `mrr`, `validation_queries` or `n_queries`. It checks for unique relation IDs before the one-to-one join. Ridge eligibility requires at least 50 unique training triples and one or more validation queries. The historical `results/fb15k237_val_ridge/` directory retains the source feature snapshot. New comparison runs write eligibility counts, exclusion reasons, folds, per-relation true MRR and both predictions, and unweighted and query-count-weighted MAE to their output directory. The latter is a sensitivity analysis because relation MRR estimates have different query counts.
 
-The midway report is in [reports/midway_check.md](reports/midway_check.md). The confirmatory FB15k-237 analysis covers all four KGE models with five seeds. WN18RR is descriptive: all four models are tuned and reported with three seeds.
+The midway report is in [reports/midway_check.md](reports/midway_check.md).
+The planned FB15k-237 analysis covers four models with five seeds; existing
+TransE/RotatE outcomes are exploratory because of the late protocol freeze.
+WN18RR is descriptive with three seeds per model. The current issue status and
+artifact recovery requirements are in [reports/issues_12_17.md](reports/issues_12_17.md).
 
 ## Confirmatory KGE runs (TransE, DistMult, ComplEx, RotatE)
 
@@ -79,6 +86,8 @@ Check the models, the filtered evaluator, seed aggregation and Ridge analysis fr
 python -m unittest discover -s tests -v
 python -m scripts.compare_ridge --synthetic
 python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_features.csv --mrr relation_mrr_val.csv --output-dir results/ci_ridge
+python -m scripts.freeze_folds --check
+python -m scripts.check_final_runs --allow-missing
 ```
 
 1. Tune each model on filtered validation MRR. FB15k-237 uses 8 trials per model; WN18RR uses 3 descriptive trials per model, as recorded in `configs/tuning.yaml`. FB15k-237 writes to `results/tuning/<model>/` and selects `configs/kge/<model>_selected.yaml`; WN18RR uses `results/tuning/WN18RR/<model>/` and `configs/kge/WN18RR/<model>_selected.yaml`. Interrupted runs resume from completed trials:
@@ -88,25 +97,49 @@ python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_f
    python -m scripts.tune_kge --model transe --dataset WN18RR
    ```
 
-2. Train and evaluate all four selected configurations on FB15k-237 for seeds 0-4 and on WN18RR for seeds 0-2. Training records config, package versions, device and elapsed time, and writes per-relation validation MRR before test evaluation. FB15k-237 checkpoints and logs use the existing root paths; WN18RR uses dataset-specific subdirectories. Evaluation writes per-relation CSV rows with `dataset, model, seed, relation_id, mrr, n_queries` and a JSON summary with global MRR and Hits@1/3/10:
+2. Train and evaluate selected configurations on FB15k-237 for seeds 0-4 and
+   WN18RR for seeds 0-2. Preview the commands first, then execute them:
 
    ```bash
-   for seed in 0 1 2 3 4; do
-       python -m scripts.train_kge --config configs/kge/transe_selected.yaml --seed "$seed"
-       python -m scripts.evaluate_kge --model transe --seed "$seed" --split test
-   done
+   python -m scripts.run_final_kge --model transe --dataset WN18RR
+   python -m scripts.run_final_kge --model transe --dataset WN18RR --execute
    ```
 
-   For PowerShell, use:
+   These Python commands also work in PowerShell. Substitute `rotate`, `distmult`
+   or `complex` and the required dataset. Default seed counts follow the protocol.
+   The runner stops on the first failure and skips complete runs. An old test table
+   without its checkpoint requires recovery. Use a separate `--output-root` for an
+   explicit rerun or alternative configuration. `--restart-training` allows retrying
+   interrupted training logs. For a single new run:
 
-   ```powershell
-   0..4 | ForEach-Object {
-       python -m scripts.train_kge --config configs/kge/transe_selected.yaml --seed $_
-       python -m scripts.evaluate_kge --model transe --seed $_ --split test
-   }
+   ```bash
+   python -m scripts.train_kge --config configs/kge/WN18RR/transe_selected.yaml --seed 0
+   python -m scripts.evaluate_kge --model transe --dataset WN18RR --seed 0 --split test
    ```
 
-   For WN18RR, use seeds `0, 1, 2`, replace the config with `configs/kge/WN18RR/<model>_selected.yaml`, and add `--dataset WN18RR` to evaluation. For PowerShell, use `0..2` in the same loop.
+   Checkpoints and human-readable JSON metadata are saved to
+   `checkpoints/final/<dataset>/<model>_seed<seed>.{pt,json}`; logs go to
+   `logs/final/<dataset>/`. Training saves the checkpoint immediately after the
+   last epoch, then adds validation metadata after successful validation. An
+   existing training run requires a separate output root or explicit `--overwrite`.
+   A recovered checkpoint can be evaluated with `--checkpoint /path/to/file.pt`;
+   dataset, model and seed must match. Older `TorchVersion` metadata is supported
+   with weights-only loading. Pilot checkpoints are rejected by the final evaluator.
+
+   Results retain the existing `results/kge/<model>/` FB15k-237 layout and
+   `results/kge/WN18RR/<model>/` WN18RR layout. Each seed has validation/test CSV
+   rows `dataset, model, seed, relation_id, mrr, n_queries` and JSON summaries.
+   Test summaries include a checkpoint SHA-256 linking the scores to the weights.
+
+   Check issue 17 (16 expected runs) or all final runs (32 expected runs):
+
+   ```bash
+   python -m scripts.check_final_runs --models transe rotate --output results/issue17_audit.json
+   python -m scripts.check_final_runs --output results/final_run_audit.json
+   ```
+
+   Exit status 1 means missing/invalid artifacts. `--allow-missing` is for CI:
+   unfinished runs are allowed, but inconsistent existing artifacts still fail.
 
 3. Combine the configured results. The aggregator defaults to all four models and five seeds for FB15k-237, and all four models with three seeds for WN18RR; pass `--models` or `--seeds` only when intentionally overriding them. `mrr` is the per-relation mean test MRR across seeds; `mrr_std`, `mrr_min` and `mrr_max` describe between-seed variation:
 
@@ -115,10 +148,10 @@ python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_f
    python -m scripts.aggregate_seeds --split test --dataset WN18RR
    ```
 
-The per-model table `results/kge/<model>/test_relation_mrr_mean.csv` is the FB15k-237 `--mrr` input for `scripts/compare_ridge.py`; WN18RR tables are under `results/kge/WN18RR/<model>/`. The fold assignment is derived only from the training feature table and is saved with its SHA-256 sidecar:
+The per-model table `results/kge/<model>/test_relation_mrr_mean.csv` is the FB15k-237 `--mrr` input for `scripts/compare_ridge.py`; WN18RR tables are under `results/kge/WN18RR/<model>/`. Verify the historical fold freeze without recreating it:
 
    ```bash
-   python -m scripts.freeze_folds --features results/fb15k237_val_ridge/relation_features.csv
+   python -m scripts.freeze_folds --check
    ```
 
 Then pass `--features results/fb15k237_val_ridge/relation_features.csv --fold-map results/fb15k237_confirmatory/fold_assignment.csv` to each model's Ridge comparison. The map includes all feature relations with at least 50 training triples, even if a relation has no query in a particular evaluated split; such relations remain in the map and are excluded from that outcome with a recorded reason. Its JSON sidecar records a SHA-256 digest of the feature snapshot. Use `--ablations` to write the four leave-one-feature-out results and paired bootstrap intervals.
@@ -133,4 +166,38 @@ The confirmatory point estimates are unweighted across eligible relations. Repor
 
 The saved TransE and RotatE test outputs predate the final protocol/fold freeze. Treat these two sets of test results as late-frozen exploratory outcomes; the protocol does not retroactively label them confirmatory. Apply the frozen design prospectively to test outcomes that have not yet been produced or inspected.
 
-Filtering removes other true answers known from train+val for validation queries and from train+val+test for test queries; each triple gives one head and one tail query. The target score is taken from the same score matrix as the candidates, so the target never outranks itself through floating-point differences between separately computed scores (this happened with `scripts/evaluate_transe.py` on MPS).
+Filtering removes other true answers known from train+val for validation queries and from train+val+test for test queries; each triple gives one head and one tail query. The target score comes from the same score matrix as the candidates and is restored after masking. Ties use the optimistic rank, `1 + count(score > target_score)`.
+
+Fold metadata hashes the feature snapshot and assignment after UTF-8/LF
+normalization. Windows line endings therefore do not invalidate the freeze.
+Ridge checks both hashes before using a supplied map. The original CRLF hash is
+retained as provenance; no relation assignment or predictor value was changed.
+
+## Overnight queue for issues 18 and 19 (macOS)
+
+From the activated Python 3.12 environment and repository root:
+
+```bash
+mkdir -p logs
+nohup caffeinate -i bash scripts/run_issues_18_19.sh >> logs/nightly_18_19.log 2>&1 < /dev/null &
+```
+
+This sequentially runs DistMult and ComplEx on both datasets. It skips complete
+runs, uses the selected configurations and protocol seed counts, stops on the
+first error, and finishes with a 16-run artifact audit in
+`results/issues_18_19_audit.json`. `nohup` lets the queue survive closing Terminal;
+`caffeinate -i` prevents idle sleep while it runs. Leave the Mac connected to power
+with the lid open. A switched-off display does not require stopping the queue.
+
+Follow the combined output from another terminal:
+
+```bash
+tail -f logs/nightly_18_19.log
+```
+
+Ctrl+C stops `tail`, leaving the queue running. A lock directory at
+`logs/issues_18_19.lock` prevents starting this queue twice and is removed on normal
+exit or an ordinary error. After a reboot/forced termination, confirm the queue is
+no longer running before removing a leftover lock with
+`rmdir logs/issues_18_19.lock`. An interrupted training run may require the existing
+`--restart-training` recovery option; completed seeds do not need retraining.

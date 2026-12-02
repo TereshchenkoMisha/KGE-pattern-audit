@@ -1,0 +1,12 @@
+dataset,model,seed,relation_id,mrr,n_queries
+WN18RR,complex,2,0,0.62071497,112
+WN18RR,complex,2,1,0.95447141,2148
+WN18RR,complex,2,2,0.17030357,344
+WN18RR,complex,2,3,0.12430887,2502
+WN18RR,complex,2,4,0.29541948,244
+WN18RR,complex,2,5,0.17133514,506
+WN18RR,complex,2,6,0.07217849,52
+WN18RR,complex,2,7,0.15906230,48
+WN18RR,complex,2,8,1.00000000,6
+WN18RR,complex,2,9,0.18202297,228
+WN18RR,complex,2,10,0.96153944,78
