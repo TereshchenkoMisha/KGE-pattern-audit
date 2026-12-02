@@ -172,3 +172,32 @@ Fold metadata hashes the feature snapshot and assignment after UTF-8/LF
 normalization. Windows line endings therefore do not invalidate the freeze.
 Ridge checks both hashes before using a supplied map. The original CRLF hash is
 retained as provenance; no relation assignment or predictor value was changed.
+
+## Overnight queue for issues 18 and 19 (macOS)
+
+From the activated Python 3.12 environment and repository root:
+
+```bash
+mkdir -p logs
+nohup caffeinate -i bash scripts/run_issues_18_19.sh >> logs/nightly_18_19.log 2>&1 < /dev/null &
+```
+
+This sequentially runs DistMult and ComplEx on both datasets. It skips complete
+runs, uses the selected configurations and protocol seed counts, stops on the
+first error, and finishes with a 16-run artifact audit in
+`results/issues_18_19_audit.json`. `nohup` lets the queue survive closing Terminal;
+`caffeinate -i` prevents idle sleep while it runs. Leave the Mac connected to power
+with the lid open. A switched-off display does not require stopping the queue.
+
+Follow the combined output from another terminal:
+
+```bash
+tail -f logs/nightly_18_19.log
+```
+
+Ctrl+C stops `tail`, leaving the queue running. A lock directory at
+`logs/issues_18_19.lock` prevents starting this queue twice and is removed on normal
+exit or an ordinary error. After a reboot/forced termination, confirm the queue is
+no longer running before removing a leftover lock with
+`rmdir logs/issues_18_19.lock`. An interrupted training run may require the existing
+`--restart-training` recovery option; completed seeds do not need retraining.

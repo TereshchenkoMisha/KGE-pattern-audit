@@ -1,0 +1,34 @@
+{
+  "dataset": "WN18RR",
+  "model": "distmult",
+  "seed": 2,
+  "split": "test",
+  "filter_splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "n_triples": 3134,
+  "n_relations": 11,
+  "mrr": 0.4203888758713597,
+  "hits@1": 0.3921506062539885,
+  "hits@3": 0.429323548181238,
+  "hits@10": 0.4795788130185067,
+  "n_queries": 6268,
+  "query_weighted_relation_mrr": 0.4203888758713597,
+  "weighted_mrr_abs_difference": 0.0,
+  "config": {
+    "model": "distmult",
+    "dataset_dir": "data/WN18RR",
+    "loss": "logistic",
+    "embedding_dim": 200,
+    "learning_rate": 0.001,
+    "num_negatives": 10,
+    "l2_reg": 0.01,
+    "epochs": 100,
+    "batch_size": 1024,
+    "dataset": "WN18RR"
+  },
+  "checkpoint": "checkpoints/final/WN18RR/distmult_seed2.pt",
+  "checkpoint_sha256": "51b8d57bda81d9c34adf5e3861d06cabd3e37649381f22f48613399e6fd31b51"
+}

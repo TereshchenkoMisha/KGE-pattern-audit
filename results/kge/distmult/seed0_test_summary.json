@@ -1,0 +1,34 @@
+{
+  "dataset": "FB15k-237",
+  "model": "distmult",
+  "seed": 0,
+  "split": "test",
+  "filter_splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "n_triples": 20466,
+  "n_relations": 224,
+  "mrr": 0.19903802994018419,
+  "hits@1": 0.1142382488028926,
+  "hits@3": 0.21858203850288282,
+  "hits@10": 0.3768200918596697,
+  "n_queries": 40932,
+  "query_weighted_relation_mrr": 0.1990380299401842,
+  "weighted_mrr_abs_difference": 2.7755575615628914e-17,
+  "config": {
+    "model": "distmult",
+    "dataset_dir": "data/FB15k-237",
+    "loss": "logistic",
+    "embedding_dim": 100,
+    "learning_rate": 0.0005,
+    "num_negatives": 10,
+    "l2_reg": 0.01,
+    "epochs": 100,
+    "batch_size": 1024,
+    "dataset": "FB15k-237"
+  },
+  "checkpoint": "checkpoints/final/FB15k-237/distmult_seed0.pt",
+  "checkpoint_sha256": "cf8ef60ac3476c79b6ced41395f2bb6149d7d4f4d9177a758daadd0d1451e739"
+}

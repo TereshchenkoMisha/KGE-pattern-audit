@@ -1,0 +1,296 @@
+{
+  "checked_at_utc": "2026-12-02T01:26:24.215644+00:00",
+  "n_expected": 16,
+  "n_complete": 16,
+  "n_valid_test_tables": 16,
+  "runs": [
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 0,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/distmult_seed0.pt",
+        "config": "checkpoints/final/FB15k-237/distmult_seed0.json",
+        "log": "logs/final/FB15k-237/distmult_seed0.log",
+        "val_csv": "results/kge/distmult/seed0_val_relation_mrr.csv",
+        "val_summary": "results/kge/distmult/seed0_val_summary.json",
+        "test_csv": "results/kge/distmult/seed0_test_relation_mrr.csv",
+        "test_summary": "results/kge/distmult/seed0_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 1,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/distmult_seed1.pt",
+        "config": "checkpoints/final/FB15k-237/distmult_seed1.json",
+        "log": "logs/final/FB15k-237/distmult_seed1.log",
+        "val_csv": "results/kge/distmult/seed1_val_relation_mrr.csv",
+        "val_summary": "results/kge/distmult/seed1_val_summary.json",
+        "test_csv": "results/kge/distmult/seed1_test_relation_mrr.csv",
+        "test_summary": "results/kge/distmult/seed1_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 2,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/distmult_seed2.pt",
+        "config": "checkpoints/final/FB15k-237/distmult_seed2.json",
+        "log": "logs/final/FB15k-237/distmult_seed2.log",
+        "val_csv": "results/kge/distmult/seed2_val_relation_mrr.csv",
+        "val_summary": "results/kge/distmult/seed2_val_summary.json",
+        "test_csv": "results/kge/distmult/seed2_test_relation_mrr.csv",
+        "test_summary": "results/kge/distmult/seed2_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 3,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/distmult_seed3.pt",
+        "config": "checkpoints/final/FB15k-237/distmult_seed3.json",
+        "log": "logs/final/FB15k-237/distmult_seed3.log",
+        "val_csv": "results/kge/distmult/seed3_val_relation_mrr.csv",
+        "val_summary": "results/kge/distmult/seed3_val_summary.json",
+        "test_csv": "results/kge/distmult/seed3_test_relation_mrr.csv",
+        "test_summary": "results/kge/distmult/seed3_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "distmult",
+      "seed": 4,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/distmult_seed4.pt",
+        "config": "checkpoints/final/FB15k-237/distmult_seed4.json",
+        "log": "logs/final/FB15k-237/distmult_seed4.log",
+        "val_csv": "results/kge/distmult/seed4_val_relation_mrr.csv",
+        "val_summary": "results/kge/distmult/seed4_val_summary.json",
+        "test_csv": "results/kge/distmult/seed4_test_relation_mrr.csv",
+        "test_summary": "results/kge/distmult/seed4_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 0,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/complex_seed0.pt",
+        "config": "checkpoints/final/FB15k-237/complex_seed0.json",
+        "log": "logs/final/FB15k-237/complex_seed0.log",
+        "val_csv": "results/kge/complex/seed0_val_relation_mrr.csv",
+        "val_summary": "results/kge/complex/seed0_val_summary.json",
+        "test_csv": "results/kge/complex/seed0_test_relation_mrr.csv",
+        "test_summary": "results/kge/complex/seed0_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 1,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/complex_seed1.pt",
+        "config": "checkpoints/final/FB15k-237/complex_seed1.json",
+        "log": "logs/final/FB15k-237/complex_seed1.log",
+        "val_csv": "results/kge/complex/seed1_val_relation_mrr.csv",
+        "val_summary": "results/kge/complex/seed1_val_summary.json",
+        "test_csv": "results/kge/complex/seed1_test_relation_mrr.csv",
+        "test_summary": "results/kge/complex/seed1_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 2,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/complex_seed2.pt",
+        "config": "checkpoints/final/FB15k-237/complex_seed2.json",
+        "log": "logs/final/FB15k-237/complex_seed2.log",
+        "val_csv": "results/kge/complex/seed2_val_relation_mrr.csv",
+        "val_summary": "results/kge/complex/seed2_val_summary.json",
+        "test_csv": "results/kge/complex/seed2_test_relation_mrr.csv",
+        "test_summary": "results/kge/complex/seed2_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 3,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/complex_seed3.pt",
+        "config": "checkpoints/final/FB15k-237/complex_seed3.json",
+        "log": "logs/final/FB15k-237/complex_seed3.log",
+        "val_csv": "results/kge/complex/seed3_val_relation_mrr.csv",
+        "val_summary": "results/kge/complex/seed3_val_summary.json",
+        "test_csv": "results/kge/complex/seed3_test_relation_mrr.csv",
+        "test_summary": "results/kge/complex/seed3_test_summary.json"
+      }
+    },
+    {
+      "dataset": "FB15k-237",
+      "model": "complex",
+      "seed": 4,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/FB15k-237/complex_seed4.pt",
+        "config": "checkpoints/final/FB15k-237/complex_seed4.json",
+        "log": "logs/final/FB15k-237/complex_seed4.log",
+        "val_csv": "results/kge/complex/seed4_val_relation_mrr.csv",
+        "val_summary": "results/kge/complex/seed4_val_summary.json",
+        "test_csv": "results/kge/complex/seed4_test_relation_mrr.csv",
+        "test_summary": "results/kge/complex/seed4_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "distmult",
+      "seed": 0,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/distmult_seed0.pt",
+        "config": "checkpoints/final/WN18RR/distmult_seed0.json",
+        "log": "logs/final/WN18RR/distmult_seed0.log",
+        "val_csv": "results/kge/WN18RR/distmult/seed0_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/distmult/seed0_val_summary.json",
+        "test_csv": "results/kge/WN18RR/distmult/seed0_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/distmult/seed0_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "distmult",
+      "seed": 1,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/distmult_seed1.pt",
+        "config": "checkpoints/final/WN18RR/distmult_seed1.json",
+        "log": "logs/final/WN18RR/distmult_seed1.log",
+        "val_csv": "results/kge/WN18RR/distmult/seed1_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/distmult/seed1_val_summary.json",
+        "test_csv": "results/kge/WN18RR/distmult/seed1_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/distmult/seed1_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "distmult",
+      "seed": 2,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/distmult_seed2.pt",
+        "config": "checkpoints/final/WN18RR/distmult_seed2.json",
+        "log": "logs/final/WN18RR/distmult_seed2.log",
+        "val_csv": "results/kge/WN18RR/distmult/seed2_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/distmult/seed2_val_summary.json",
+        "test_csv": "results/kge/WN18RR/distmult/seed2_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/distmult/seed2_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "complex",
+      "seed": 0,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/complex_seed0.pt",
+        "config": "checkpoints/final/WN18RR/complex_seed0.json",
+        "log": "logs/final/WN18RR/complex_seed0.log",
+        "val_csv": "results/kge/WN18RR/complex/seed0_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/complex/seed0_val_summary.json",
+        "test_csv": "results/kge/WN18RR/complex/seed0_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/complex/seed0_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "complex",
+      "seed": 1,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/complex_seed1.pt",
+        "config": "checkpoints/final/WN18RR/complex_seed1.json",
+        "log": "logs/final/WN18RR/complex_seed1.log",
+        "val_csv": "results/kge/WN18RR/complex/seed1_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/complex/seed1_val_summary.json",
+        "test_csv": "results/kge/WN18RR/complex/seed1_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/complex/seed1_test_summary.json"
+      }
+    },
+    {
+      "dataset": "WN18RR",
+      "model": "complex",
+      "seed": 2,
+      "complete": true,
+      "test_results_valid": true,
+      "missing": [],
+      "errors": [],
+      "paths": {
+        "checkpoint": "checkpoints/final/WN18RR/complex_seed2.pt",
+        "config": "checkpoints/final/WN18RR/complex_seed2.json",
+        "log": "logs/final/WN18RR/complex_seed2.log",
+        "val_csv": "results/kge/WN18RR/complex/seed2_val_relation_mrr.csv",
+        "val_summary": "results/kge/WN18RR/complex/seed2_val_summary.json",
+        "test_csv": "results/kge/WN18RR/complex/seed2_test_relation_mrr.csv",
+        "test_summary": "results/kge/WN18RR/complex/seed2_test_summary.json"
+      }
+    }
+  ]
+}
