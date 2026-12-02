@@ -1,5 +1,8 @@
 # Midway Check
 
+This document records the validation pilot used at the midway stage. Final test
+results and their interpretation are reported in [final_analysis.md](final_analysis.md).
+
 ## Project Question
 
 Do training-only relation-pattern measurements predict per-relation KGE performance on held-out relation types beyond training frequency?
@@ -34,7 +37,10 @@ For target relation `r=22` (`/education/educational_institution/students_graduat
 Pilot features and predictions are in `results/fb15k237_val_ridge/`. Query-count-weighted pilot outputs are in `results/fb15k237_val_ridge_weighted/`. The target table is `relation_mrr_val.csv` at the repository root.
 
 ```bash
-python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_features.csv --mrr relation_mrr_val.csv --output-dir results/fb15k237_val_ridge
+python -m scripts.compare_ridge --features results/fb15k237_val_ridge/relation_features.csv --mrr relation_mrr_val.csv --output-dir /tmp/kge-validation-pilot --ablations
 ```
+
+This command repeats the comparison and all four feature ablations in a separate
+directory, preserving the published pilot artifacts and their recorded runtimes.
 
 The frozen fold map and final results are documented in [protocol.md](../protocol.md) and [final_analysis.md](final_analysis.md). The commands for the final analyses are in [README.md](../README.md).

@@ -13,7 +13,7 @@ The seed aggregation checks relation-ID uniqueness within each input, relation c
 
 ## FB15k-237 Ridge Results
 
-Each model uses the frozen five-fold relation map in `results/fb15k237_confirmatory/fold_assignment.csv`. Ridge targets require at least 50 unique training triples and a test-MRR row. The comparison retains 223 of 237 feature relations for each model. The 14 exclusions are 13 relations without a test-MRR row and one relation with fewer than 50 unique training triples. Each model has 223 paired baseline and pattern-model predictions on the same held-out relations. Alpha selection is nested within the outer training fold. Bootstrap intervals use 10,000 paired relation resamples with seed 0. Query-count-weighted results are a sensitivity analysis.
+Each model uses the frozen five-fold relation map in `results/fb15k237_confirmatory/fold_assignment.csv`. Ridge targets require at least 50 unique training triples and a test-MRR row. The comparison retains 223 of 237 feature relations for each model. The 14 exclusions are 13 relations without a test-MRR row and one relation with fewer than 50 unique training triples. Each model has 223 paired baseline and pattern-model predictions on the same held-out relations. Alpha selection is nested within the outer training fold. Bootstrap intervals use 10,000 paired relation resamples with seed 0, conditional on the saved out-of-fold predictions; they do not repeat model fitting. Query-count-weighted results are a sensitivity analysis.
 
 | Model | Baseline MAE | Pattern MAE | Improvement | Unweighted 95% interval | Weighted improvement | Weighted 95% interval |
 |---|---:|---:|---:|---:|---:|---:|
@@ -45,7 +45,7 @@ The repository contains 32 valid per-seed test tables, configurations, logs, val
 
 Publication tables and figures can be rebuilt with `python -m scripts.build_report_assets`; captions are in [figure_captions.md](figure_captions.md).
 
-## Commands
+## Reproduce the Analysis
 
 Rebuild the seed means:
 

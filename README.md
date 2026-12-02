@@ -2,7 +2,7 @@
 
 This project measures four training-only relation features and tests whether they predict relation-level KGE performance beyond training frequency. The study uses FB15k-237 for the confirmatory analysis and WN18RR for descriptive analysis. Feature definitions and evaluation rules are in [protocol.md](protocol.md); final results are in [reports/final_analysis.md](reports/final_analysis.md).
 
-## Current Result Files
+## Results and Artifacts
 
 - Per-seed and mean test-MRR tables: `results/kge/`.
 - FB15k-237 five-fold Ridge comparisons and feature ablations: `results/fb15k237_confirmatory/`.
@@ -16,7 +16,7 @@ Choose the reproduction path for your goal. Run commands from the repository roo
 
 | Goal | Required inputs | Instructions |
 |---|---|---|
-| Reproduce the main tables, Ridge analysis, and figures | Versioned feature and per-seed result CSVs; plotting dependencies | [Build tables and figures](#build-issue-24-tables-and-figures); use `--refresh-analysis` to refit Ridge |
+| Reproduce the main tables, Ridge analysis, and figures | Versioned feature and per-seed result CSVs; plotting dependencies | [Build tables and figures](#build-tables-and-figures); use `--refresh-analysis` to refit Ridge |
 | Recompute KGE test MRR from saved models | Published weights and standard dataset splits | [Download weights](#download-and-verify-final-weights), then [evaluate them](#evaluate-published-kge-weights) |
 | Train KGE models again | Standard dataset splits and selected configurations | [Train from scratch](#train-kge-models-from-scratch), using a separate output directory |
 
@@ -77,7 +77,7 @@ python -m scripts.evaluate_kge \
   --output-root /tmp/kge-evaluation-check
 ```
 
-This loads the saved model and the standard splits, downloading the dataset if necessary. It writes `seed0_test_relation_mrr.csv` and `seed0_test_summary.json` under `/tmp/kge-evaluation-check/results/kge/distmult/`. Compare these with the matching files under `results/kge/distmult/`; the eight-decimal relation CSVs may differ by about `1e-8` across execution environments. The separate output directory preserves the published tables.
+This loads the saved model and the standard splits, downloading the dataset if necessary. It writes `seed0_test_relation_mrr.csv` and `seed0_test_summary.json` under `/tmp/kge-evaluation-check/results/kge/distmult/`. Compare these with the matching files under `results/kge/distmult/`. Numerical differences depend on the model and device: the checked DistMult example differed by at most `1e-8` per relation, while a TransE CPU/MPS comparison differed by up to `4.28e-6`. These are observed differences, not universal tolerance bounds; the checked cases and their effect on the analysis are recorded in [the reproducibility report](reports/reproducibility_check.md). The separate output directory preserves the published tables.
 
 Replace the dataset, model, seed, and checkpoint path together to evaluate another saved run. WN18RR result paths include an additional `WN18RR/` component. `scripts.check_final_runs` checks inventory and consistency; it does not perform this evaluation.
 
@@ -98,7 +98,7 @@ The preview prints commands; `--execute` performs training and evaluation. Use a
 
 Completed runs in the chosen output directory are skipped. The repository already contains published test tables: with the default output root, missing checkpoints cause an error to protect these outcomes; restored matching checkpoints make complete runs skip. Use the separate output directory above to train again. Repeating KGE training is optional when reproducing the key analysis tables from the saved results.
 
-## Rebuild Issues 20–23
+## Rebuild Seed Aggregation and Ridge Analysis
 
 Aggregate per-relation test MRR across the configured seeds:
 
@@ -124,7 +124,7 @@ python -m scripts.compare_ridge --features results/features/WN18RR/relation_feat
 
 Replace `transe` with each of the other three model names. The combined per-relation feature and MRR table is `results/wn18rr_descriptive/relation_summary.csv`.
 
-## Build Issue 24 Tables and Figures
+## Build Tables and Figures
 
 This path uses the feature and per-seed test-result CSVs already in Git. From an activated Python 3.12 environment:
 
@@ -151,6 +151,7 @@ This refits Ridge and its ablations; it does not train KGE models. To produce on
 
 ## Documentation and Checks
 
+- [Final report](reports/final_report.pdf)
 - [Original project proposal](Proposal.pdf). The executed seed counts and protocol deviations are recorded in [protocol.md](protocol.md).
 - [Study protocol](protocol.md)
 - [Final analysis](reports/final_analysis.md)

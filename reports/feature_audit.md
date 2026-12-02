@@ -46,7 +46,7 @@ values within `1e-10`, excluding recorded runtimes. See
 analysis checks. The historical FB15k-237 feature snapshot and frozen fold map
 were retained.
 
-## Commands
+## Reproduce Feature Tables
 
 ```bash
 python -m scripts.extract_features --dataset FB15k-237

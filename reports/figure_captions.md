@@ -1,4 +1,4 @@
-# Figure captions
+# Figure Captions
 
 **Figure 1. Prediction error and paired improvement on FB15k-237.**
 Frequency-only Ridge is compared with Ridge using frequency and four train-only
@@ -7,8 +7,10 @@ five KGE seeds. Both predictors use the same frozen five outer relation folds
 over 223 eligible relation types, with inner alpha selection and fold-specific
 standardization. Panel A reports unweighted out-of-fold MAE. Panel B reports
 MAE_baseline − MAE_pattern and paired percentile 95% intervals from 10,000
-relation-level bootstrap resamples (seed 0). TransE and RotatE are exploratory
-reruns because their test outcomes were inspected before the final protocol freeze.
+relation-level bootstrap resamples (seed 0), conditional on the saved OOF
+predictions. TransE and RotatE are exploratory reruns: their initial test outcomes
+predated the complete protocol freeze, although the plotted reruns were performed
+after it.
 
 **Figure 2. Observed versus out-of-fold predicted relation MRR.**
 Each panel contains 223 relation types for one KGE model on FB15k-237. Each
